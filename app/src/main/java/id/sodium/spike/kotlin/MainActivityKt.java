@@ -4003,24 +4003,17 @@ public final class MainActivityKt {
     }
 
     static final Unit FloatingLogoButton$lambda$190$lambda$189$lambda$187$lambda$186(float f, ButtonSettings buttonSettings, boolean z, ButtonPosition buttonPosition, MutableState mutableState, GraphicsLayerScope graphicsLayer) {
-        float f2;
-        float fIntBitsToFloat;
         Intrinsics.checkNotNullParameter(graphicsLayer, "$this$graphicsLayer");
         graphicsLayer.setAlpha(f);
-        float f3 = FloatingLogoButton$lambda$190$lambda$164(mutableState) ? 1.1f : 1.0f;
-        graphicsLayer.setScaleX(f3);
-        graphicsLayer.setScaleY(f3);
-        if (buttonSettings.getHalfHideEnabled() && z) {
-            if (buttonPosition.getEdge() == ButtonEdge.LEFT) {
-                fIntBitsToFloat = -Float.intBitsToFloat((int) (graphicsLayer.getSizeNHjbRc() /* RECOVERY-FIX: nama JVM getSize-NH-jbRc */ >> 32));
-            } else {
-                fIntBitsToFloat = Float.intBitsToFloat((int) (graphicsLayer.getSizeNHjbRc() /* RECOVERY-FIX: nama JVM getSize-NH-jbRc */ >> 32));
-            }
-            f2 = fIntBitsToFloat / 2.0f;
-        } else {
-            f2 = 0.0f;
-        }
-        graphicsLayer.setTranslationX(f2);
+        // FIX S14: half-hide diganti minimize — tombol tidak lagi bergeser
+        // setengah keluar layar; saat diam ia mengecil (0.7x) tapi tetap utuh
+        // dan bisa diketuk. "z" di sini adalah kondisi idle/diam (dirantai
+        // z2 → z3 → z4 → z4Final dari FloatingLogoButton$lambda$190: true
+        // bila tombol diam dan meredup). Terangkat/drag tetap 1.1x.
+        float scale = FloatingLogoButton$lambda$190$lambda$164(mutableState) ? 1.1f : (buttonSettings.getHalfHideEnabled() && z ? 0.7f : 1.0f);
+        graphicsLayer.setScaleX(scale);
+        graphicsLayer.setScaleY(scale);
+        graphicsLayer.setTranslationX(0.0f);
         return Unit.INSTANCE;
     }
 
@@ -11138,7 +11131,7 @@ public final class MainActivityKt {
                     composableLambda = null;
                 }
                 settingRowDataArr3[1] = new SettingRowData("Redup saat diam", str10, dateRange, jColor5, jColor6, "redup diam opacity transparan idle", null, null, composableLambdaRememberComposableLambda, composableLambda, 192, null);
-                settingRowDataArr3[2] = new SettingRowData("Setengah sembunyi ke tepi", "Saat diam, tombol bergeser setengah keluar tepi. Bawaan mati — logo tetap utuh.", ExitToAppKt.getExitToApp(Icons.Filled.INSTANCE), ColorKt.Color(4294565092L), ColorKt.Color(4289739355L), "setengah sembunyi tepi geser logo", null, null, (Function2) ComposableLambdaKt.rememberComposableLambda(-807581676, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda12
+                settingRowDataArr3[2] = new SettingRowData("Perkecil saat diam", "Saat diam, tombol mengecil dan meredup tapi tetap utuh dan bisa diketuk. Bawaan mati.", ExitToAppKt.getExitToApp(Icons.Filled.INSTANCE), ColorKt.Color(4294565092L), ColorKt.Color(4289739355L), "perkecil saat diam tombol mengecil", null, null, (Function2) ComposableLambdaKt.rememberComposableLambda(-807581676, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda12
                     @Override // kotlin.jvm.functions.Function2
                     public final Object invoke(Object obj, Object obj2) {
                         return MainActivityKt.SettingsScreen$lambda$571(buttonSettings, function2, (Composer) obj, ((Integer) obj2).intValue());
@@ -11438,7 +11431,7 @@ public final class MainActivityKt {
                 composableLambda = null;
             }
             settingRowDataArr7[1] = new SettingRowData("Redup saat diam", str11, dateRange2, jColor13, jColor14, "redup diam opacity transparan idle", null, null, composableLambdaRememberComposableLambda3, composableLambda, 192, null);
-            settingRowDataArr7[2] = new SettingRowData("Setengah sembunyi ke tepi", "Saat diam, tombol bergeser setengah keluar tepi. Bawaan mati — logo tetap utuh.", ExitToAppKt.getExitToApp(Icons.Filled.INSTANCE), ColorKt.Color(4294565092L), ColorKt.Color(4289739355L), "setengah sembunyi tepi geser logo", null, null, (Function2) ComposableLambdaKt.rememberComposableLambda(-807581676, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda12
+            settingRowDataArr7[2] = new SettingRowData("Perkecil saat diam", "Saat diam, tombol mengecil dan meredup tapi tetap utuh dan bisa diketuk. Bawaan mati.", ExitToAppKt.getExitToApp(Icons.Filled.INSTANCE), ColorKt.Color(4294565092L), ColorKt.Color(4289739355L), "perkecil saat diam tombol mengecil", null, null, (Function2) ComposableLambdaKt.rememberComposableLambda(-807581676, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda12
                 @Override // kotlin.jvm.functions.Function2
                 public final Object invoke(Object obj2, Object obj3) {
                     return MainActivityKt.SettingsScreen$lambda$571(buttonSettings, function2, (Composer) obj2, ((Integer) obj3).intValue());
