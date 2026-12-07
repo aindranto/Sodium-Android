@@ -928,6 +928,48 @@ public final class MainActivity extends ComponentActivity {
         getPool().log("layanan", "Layanan diubah (tampilan): " + serviceDef.getName());
     }
 
+    // FIX R4: bersihkan penanda last_service/previous_service yang menunjuk
+    // layanan yang baru dihapus — kalau tidak, start berikutnya mencoba
+    // membuka layanan yang sudah tidak ada. Bila last_service yang basi,
+    // ganti dengan layanan aktif pertama yang tersisa (atau hapus key bila
+    // tidak ada), dan previous_service selalu dibersihkan; bila hanya
+    // previous_service yang basi, hapus key itu saja.
+    private final void clearStaleServiceMarkers(String deletedId) {
+        SharedPreferences sharedPreferences = this.prefs;
+        if (sharedPreferences == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences = null;
+        }
+        String lastService = sharedPreferences.getString("last_service", null);
+        String previousService = sharedPreferences.getString("previous_service", null);
+        boolean lastStale = Intrinsics.areEqual(lastService, deletedId);
+        boolean previousStale = Intrinsics.areEqual(previousService, deletedId);
+        if (!lastStale && !previousStale) {
+            return;
+        }
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        if (lastStale) {
+            String fallbackId = null;
+            for (ServiceDef serviceDef : ServiceCatalog.INSTANCE.getServices()) {
+                if (serviceDef.getEnabled()) {
+                    fallbackId = serviceDef.getId();
+                    break;
+                }
+            }
+            if (fallbackId == null) {
+                editor.remove("last_service");
+            } else {
+                editor.putString("last_service", fallbackId);
+            }
+            editor.remove("previous_service");
+            this.previousServiceState.setValue(null);
+        } else if (previousStale) {
+            editor.remove("previous_service");
+            this.previousServiceState.setValue(null);
+        }
+        editor.apply();
+    }
+
     private final void deleteService(final ServiceDef def, boolean wipeData) {
         WebViewPoolManager pool = getPool();
         FrameLayout frameLayout = this.webContainer;
@@ -937,10 +979,10 @@ public final class MainActivity extends ComponentActivity {
             frameLayout = null;
         }
         pool.detachCurrent(frameLayout);
-        WebView webViewWebViewOf = getPool().webViewOf(def.getId());
-        if (webViewWebViewOf != null) {
-            webViewWebViewOf.destroy();
-        }
+        // FIX R4: hapus runtime dari pool (bukan destroy manual) — karena
+        // runtime sudah tidak ada di pool, rebuildPool() di bawah tidak akan
+        // menemukannya lagi, jadi tidak ada destroy ganda.
+        pool.removeService(def.getId());
         WipeResult wipeResult = null;
         if (wipeData) {
             wipeResult = wipeOriginData(def);
@@ -964,6 +1006,9 @@ public final class MainActivity extends ComponentActivity {
             }
             sharedPreferences.edit().putStringSet("pinned", CollectionsKt.toSet(this.pinnedState)).apply();
         }
+        // FIX R4: bersihkan penanda last_service/previous_service yang
+        // menunjuk layanan yang baru dihapus (katalog sudah bersih di atas).
+        clearStaleServiceMarkers(def.getId());
         // FIX S4: hapus memakai simpan sinkron (commit) — bila tulis gagal,
         // pengguna diberi tahu; kalau tidak, layanan yang sudah dihapus di
         // memori bisa muncul lagi saat aplikasi dibuka ulang tanpa jejak.

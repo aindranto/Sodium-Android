@@ -254,6 +254,37 @@ public final class WebViewPoolManager {
         log("evict", serviceRuntime.getDef().getName() + " di-destroy (" + reason + "). Storage/sesi TIDAK dihapus.");
     }
 
+    // FIX R4: hapus layanan dari pool sepenuhnya — cerminan evict() (hapus
+    // dari webViews, lepas dari parent, destroy()) DITAMBAH runtimes.remove
+    // dan mru.remove, plus kosongkan currentServiceId bila itu layanan yang
+    // dihapus. Dipakai deleteService() supaya rebuildPool() tidak lagi
+    // men-destroy WebView yang sama untuk kedua kalinya. Berbeda dengan
+    // evict(), runtime diambil lewat get() (null-aman), bukan getValue()
+    // yang melempar bila runtime sudah tidak ada.
+    public final void removeService(String serviceId) {
+        Intrinsics.checkNotNullParameter(serviceId, "serviceId");
+        ServiceRuntime runtime = (ServiceRuntime) this.runtimes.get(serviceId);
+        WebView webView = this.webViews.remove(serviceId);
+        this.mru.remove(serviceId);
+        this.runtimes.remove(serviceId);
+        if (Intrinsics.areEqual(serviceId, this.currentServiceId)) {
+            this.currentServiceId = null;
+        }
+        if (webView == null) {
+            return;
+        }
+        ViewParent parent = webView.getParent();
+        ViewGroup viewGroup = parent instanceof ViewGroup ? (ViewGroup) parent : null;
+        if (viewGroup != null) {
+            viewGroup.removeView(webView);
+        }
+        webView.destroy();
+        if (runtime != null) {
+            runtime.setState(AliveState.EVICTED);
+            log("evict", runtime.getDef().getName() + " di-destroy (layanan dihapus). Storage/sesi TIDAK dihapus.");
+        }
+    }
+
     private final WebView createWebView(final ServiceRuntime rt) {
         final ServiceDef def = rt.getDef();
         WebView webView = new WebView(this.appContext);

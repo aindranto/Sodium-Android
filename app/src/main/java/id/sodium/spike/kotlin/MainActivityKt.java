@@ -1760,7 +1760,15 @@ public final class MainActivityKt {
         Intrinsics.checkNotNullParameter(def, "def");
         function2.invoke(def, Boolean.valueOf(z));
         if (Intrinsics.areEqual(SpikeApp$lambda$7(mutableState), def.getId())) {
-            ServiceDef serviceDef = (ServiceDef) CollectionsKt.firstOrNull((List) ServiceCatalog.INSTANCE.getServices());
+            // FIX R4: fallback hanya ke layanan yang aktif — dulu firstOrNull
+            // bisa memilih layanan nonaktif setelah hapus.
+            ServiceDef serviceDef = null;
+            for (ServiceDef candidate : ServiceCatalog.INSTANCE.getServices()) {
+                if (candidate.getEnabled()) {
+                    serviceDef = candidate;
+                    break;
+                }
+            }
             mutableState.setValue(serviceDef != null ? serviceDef.getId() : null);
         }
         return Unit.INSTANCE;
