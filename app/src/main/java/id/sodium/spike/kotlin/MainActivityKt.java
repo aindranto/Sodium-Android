@@ -638,15 +638,19 @@ public final class MainActivityKt {
                         it2 = it3;
                     }
                     if (id2 == null) {
+                        // FIX: do-while hasil decompile terbalik — crash
+                        // IndexOutOfBounds bila daftar layanan kosong, dan
+                        // mengembalikan null bila daftar tidak kosong.
+                        // Kotlin asli: services.firstOrNull { it.enabled }.
+                        serviceDef2 = null;
                         it = services.iterator();
-                        do {
-                            if (it.hasNext()) {
-                                next2 = null;
+                        while (it.hasNext()) {
+                            next2 = it.next();
+                            if (next2.getEnabled()) {
+                                serviceDef2 = next2;
                                 break;
                             }
-                            next2 = it.next();
-                        } while (!next2.getEnabled());
-                        serviceDef2 = next2;
+                        }
                         if (serviceDef2 != null) {
                             id2 = serviceDef2.getId();
                         } else {
@@ -654,15 +658,16 @@ public final class MainActivityKt {
                         }
                     }
                 } else {
+                    // FIX: sama seperti di atas — firstOrNull { it.enabled }.
+                    serviceDef2 = null;
                     it = services.iterator();
-                    do {
-                        if (it.hasNext()) {
-                            next2 = null;
+                    while (it.hasNext()) {
+                        next2 = it.next();
+                        if (next2.getEnabled()) {
+                            serviceDef2 = next2;
                             break;
                         }
-                        next2 = it.next();
-                    } while (!next2.getEnabled());
-                    serviceDef2 = next2;
+                    }
                     if (serviceDef2 != null) {
                         id2 = serviceDef2.getId();
                     } else {
