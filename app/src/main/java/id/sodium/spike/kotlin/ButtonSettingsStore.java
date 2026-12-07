@@ -53,11 +53,31 @@ public final class ButtonSettingsStore {
     public final void save(SharedPreferences prefs, ButtonSettings s) {
         Intrinsics.checkNotNullParameter(prefs, "prefs");
         Intrinsics.checkNotNullParameter(s, "s");
+        writeSettings(prefs, s, false);
+    }
+
+    /** FIX S11: seperti save(), tapi sinkron (commit) dan mengembalikan
+     * false bila tulis gagal — dipakai handler simpan pengaturan supaya
+     * konfirmasi sukses hanya tampil bila pengaturan benar-benar tersimpan. */
+    public final boolean saveSync(SharedPreferences prefs, ButtonSettings s) {
+        Intrinsics.checkNotNullParameter(prefs, "prefs");
+        Intrinsics.checkNotNullParameter(s, "s");
+        return writeSettings(prefs, s, true);
+    }
+
+    /** Menulis semua field ButtonSettings dalam satu edit. Bila sync,
+     * memakai commit() dan mengembalikan hasilnya; bila tidak, memakai
+     * apply() dan selalu mengembalikan true. */
+    private static boolean writeSettings(SharedPreferences prefs, ButtonSettings s, boolean sync) {
         SharedPreferences.Editor editorEdit = prefs.edit();
         editorEdit.putInt("btn_size_dp", s.getSizeDp()).putBoolean("btn_dim_enabled", s.getDimEnabled()).putInt("btn_idle_opacity", RangesKt.coerceIn(s.getIdleOpacityPercent(), 25, 100)).putBoolean("btn_half_hide", s.getHalfHideEnabled()).putBoolean("btn_double_tap", s.getDoubleTapEnabled());
         Intrinsics.checkNotNull(editorEdit);
         save$putPos(editorEdit, "btn_pos_portrait", s.getPortrait());
         save$putPos(editorEdit, "btn_pos_landscape", s.getLandscape());
+        if (sync) {
+            return editorEdit.commit();
+        }
         editorEdit.apply();
+        return true;
     }
 }

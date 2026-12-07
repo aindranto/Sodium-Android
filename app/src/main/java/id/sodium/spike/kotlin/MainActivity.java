@@ -614,7 +614,15 @@ public final class MainActivity extends ComponentActivity {
             Intrinsics.throwUninitializedPropertyAccessException("prefs");
             sharedPreferences = null;
         }
-        buttonSettingsStore.save(sharedPreferences, s);
+        // FIX S11: konfirmasi simpan pengaturan (hanya bila commit berhasil).
+        // Catatan: handler ini terpanggil di setiap perubahan toggle/slider di
+        // layar Pengaturan, jadi Toast muncul tiap kali satu opsi diubah —
+        // berisik, tapi sesuai permintaan audit; biarkan Agung menilai di HP.
+        if (buttonSettingsStore.saveSync(sharedPreferences, s)) {
+            mainActivity.showDataNotice("Pengaturan tombol disimpan");
+        } else {
+            mainActivity.reportPersistFailure("Pengaturan tombol GAGAL tersimpan — perubahan hanya berlaku sampai aplikasi ditutup.");
+        }
         return Unit.INSTANCE;
     }
 
@@ -876,7 +884,12 @@ public final class MainActivity extends ComponentActivity {
             getPool().log("layanan", "ID bentrok saat tambah layanan (" + def.getId() + ") — dipakai ID baru: " + newId);
         }
         ServiceCatalog.INSTANCE.getServices().add(toAdd);
-        persistServices();
+        // FIX S11: konfirmasi sukses hanya bila daftar benar-benar tersimpan.
+        if (persistServicesSync()) {
+            showDataNotice("Layanan " + toAdd.getName() + " ditambah");
+        } else {
+            reportPersistFailure("Layanan " + toAdd.getName() + " ditambah di memori, tapi daftar baru GAGAL tersimpan di disk — layanan bisa hilang saat aplikasi dibuka ulang.");
+        }
         getPool().getRuntimes().put(toAdd.getId(), new ServiceRuntime(toAdd));
         getPool().log("layanan", "Layanan ditambah: " + toAdd.getName() + " (" + toAdd.getUrl() + ")");
     }
@@ -895,11 +908,18 @@ public final class MainActivity extends ComponentActivity {
             }
         }
         if (i < 0) {
+            // FIX S11: ID tidak ditemukan — jangan diam; beri tahu pengguna.
+            showDataNotice("Layanan tidak ditemukan, perubahan dibatalkan.");
             return;
         }
         ServiceDef serviceDef2 = ServiceCatalog.INSTANCE.getServices().get(i);
         ServiceCatalog.INSTANCE.getServices().set(i, serviceDef);
-        persistServices();
+        // FIX S11: konfirmasi sukses hanya bila daftar benar-benar tersimpan.
+        if (persistServicesSync()) {
+            showDataNotice("Layanan " + serviceDef.getName() + " diubah");
+        } else {
+            reportPersistFailure("Layanan " + serviceDef.getName() + " diubah di memori, tapi daftar baru GAGAL tersimpan di disk — perubahan bisa hilang saat aplikasi dibuka ulang.");
+        }
         if (!Intrinsics.areEqual(serviceDef2.getUrl(), serviceDef.getUrl()) || serviceDef2.getDesktopUa() != serviceDef.getDesktopUa()) {
             rebuildPool();
             getPool().log("layanan", "Layanan diubah (alamat/UA): " + serviceDef.getName() + " → " + serviceDef.getUrl() + "; pool dibangun ulang, sesi di storage tetap");
@@ -944,14 +964,23 @@ public final class MainActivity extends ComponentActivity {
         // FIX S4: hapus memakai simpan sinkron (commit) — bila tulis gagal,
         // pengguna diberi tahu; kalau tidak, layanan yang sudah dihapus di
         // memori bisa muncul lagi saat aplikasi dibuka ulang tanpa jejak.
-        if (!persistServicesSync()) {
+        // FIX S11: Toast sukses hanya bila persist OK dan wipe (bila diminta)
+        // tuntas; bila persist gagal, reportPersistFailure sudah Toast.
+        boolean persistOk = persistServicesSync();
+        if (!persistOk) {
             reportPersistFailure("Layanan dihapus di memori, tapi daftar baru GAGAL tersimpan di disk — layanan bisa muncul lagi saat aplikasi dibuka ulang.");
         }
         rebuildPool();
         if (!wipeData) {
             getPool().log("layanan", "Layanan dihapus: " + def.getName() + " (data login dipertahankan)");
+            if (persistOk) {
+                showDataNotice("Layanan " + def.getName() + " dihapus");
+            }
         } else if (wipeResult != null && wipeResult.complete) {
             getPool().log("layanan", "Layanan dihapus: " + def.getName() + " + data login asal situsnya dihapus (" + wipeResult.detail + ")");
+            if (persistOk) {
+                showDataNotice("Layanan " + def.getName() + " dihapus, data login ikut terhapus");
+            }
         } else {
             // FIX S8: log tidak lagi mengklaim sukses bila wipe tidak tuntas.
             String detail = wipeResult == null ? "wipe tidak berjalan" : wipeResult.detail;
