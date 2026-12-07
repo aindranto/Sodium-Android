@@ -208,6 +208,23 @@ public final class ServiceStore {
     public final void save(SharedPreferences prefs, List<ServiceDef> list) throws JSONException {
         Intrinsics.checkNotNullParameter(prefs, "prefs");
         Intrinsics.checkNotNullParameter(list, "list");
+        writeServices(prefs, list, false);
+    }
+
+    /** FIX S4: seperti save(), tapi sinkron (commit) dan mengembalikan
+     * false bila tulis gagal — dipakai untuk simpan kritis (mis. setelah
+     * hapus layanan). apply() pada save() tidak memberi tahu bila tulis
+     * gagal, sehingga kegagalan tidak bisa dideteksi pemanggil. */
+    public final boolean saveSync(SharedPreferences prefs, List<ServiceDef> list) throws JSONException {
+        Intrinsics.checkNotNullParameter(prefs, "prefs");
+        Intrinsics.checkNotNullParameter(list, "list");
+        return writeServices(prefs, list, true);
+    }
+
+    /** Membangun JSON + menulis KEY_SERVICES beserta cadangan K1 dalam
+     * satu edit. Bila sync, memakai commit() dan mengembalikan hasilnya;
+     * bila tidak, memakai apply() dan selalu mengembalikan true. */
+    private static boolean writeServices(SharedPreferences prefs, List<ServiceDef> list, boolean sync) throws JSONException {
         JSONArray jSONArray = new JSONArray();
         for (ServiceDef serviceDef : list) {
             JSONObject jSONObjectPut = new JSONObject().put("id", serviceDef.getId()).put(HintConstants.AUTOFILL_HINT_NAME, serviceDef.getName()).put("shortName", serviceDef.getShortName()).put("accountLabel", serviceDef.getAccountLabel()).put("url", serviceDef.getUrl()).put("desktopUa", serviceDef.getDesktopUa()).put("monogram", serviceDef.getMonogram()).put("tileColor", serviceDef.getTileColor()).put("iconMode", serviceDef.getIconMode()).put("iconText", serviceDef.getIconText());
@@ -219,10 +236,10 @@ public final class ServiceStore {
         }
         String newRaw = jSONArray.toString();
         // FIX K1: cadangkan isi lama yang masih valid SEBELUM menimpa,
-        // dalam SATU edit yang sama dengan tulis utama — apply() menulis
-        // ulang file XML prefs secara atomik (tulis + rename), jadi tidak
-        // ada jendela di mana cadangan sudah baru tapi data utama masih
-        // lama, atau sebaliknya. Isi lama yang sudah rusak total tidak
+        // dalam SATU edit yang sama dengan tulis utama — apply()/commit()
+        // menulis ulang file XML prefs secara atomik (tulis + rename), jadi
+        // tidak ada jendela di mana cadangan sudah baru tapi data utama
+        // masih lama, atau sebaliknya. Isi lama yang sudah rusak total tidak
         // dicadangkan, supaya tidak menimpa cadangan bagus dengan sampah.
         SharedPreferences.Editor editor = prefs.edit();
         String oldRaw = prefs.getString(KEY_SERVICES, null);
@@ -230,7 +247,11 @@ public final class ServiceStore {
             editor.putString(KEY_SERVICES_BACKUP, oldRaw);
         }
         editor.putString(KEY_SERVICES, newRaw);
+        if (sync) {
+            return editor.commit();
+        }
         editor.apply();
+        return true;
     }
 
     public final List<ServiceDef> legacyDefaults() {

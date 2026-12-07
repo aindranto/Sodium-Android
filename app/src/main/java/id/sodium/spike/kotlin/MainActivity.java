@@ -194,7 +194,12 @@ public final class MainActivity extends ComponentActivity {
             try {
                 serviceStore2.save(sharedPreferences12, listLegacyDefaults);
             } catch (JSONException e) {
-                // Gagal menyimpan hasil migrasi layanan bawaan; layanan tetap aktif di memori.
+                // FIX S4: kegagalan simpan hasil migrasi dilaporkan lewat
+                // dataNotice (dicatat di log pool + Toast setelah setPool),
+                // bukan ditelan diam-diam. Layanan tetap aktif di memori.
+                // Mekanisme backup K1 sudah ada dan dipakai save() — tidak
+                // dibuat mekanisme backup kedua.
+                dataNotice = "Gagal menyimpan layanan bawaan hasil migrasi — layanan tetap aktif di memori, tapi bisa hilang bila aplikasi ditutup sebelum berhasil tersimpan.";
             }
             this.migratedFromLegacy = z;
         } else if (loadResult.status == ServiceStore.LoadResult.Status.OK) {
@@ -670,6 +675,10 @@ public final class MainActivity extends ComponentActivity {
     }
 
     // RECOVERY-FIX: Kotlin asli tidak punya checked exception; JSONException dari ServiceStore.save dibungkus di sini supaya pemanggil (lambda Compose yang tidak boleh throws) bisa kompilasi.
+    // FIX S4: kegagalan simpan tidak lagi ditelan diam-diam — dilaporkan
+    // lewat reportPersistFailure (log Diagnostik + Toast, kanal yang sama
+    // seperti fix K1). Layanan tetap aktif di memori, tapi pengguna tahu
+    // perubahannya belum tersimpan di disk.
     private final void persistServices() {
         ServiceStore serviceStore = ServiceStore.INSTANCE;
         SharedPreferences sharedPreferences = this.prefs;
@@ -680,7 +689,42 @@ public final class MainActivity extends ComponentActivity {
         try {
             serviceStore.save(sharedPreferences, ServiceCatalog.INSTANCE.getServices().toList());
         } catch (JSONException e) {
-            // Gagal menyimpan daftar layanan (serialisasi JSON gagal — praktis tidak terjadi untuk field string sederhana); layanan tetap aktif di memori.
+            reportPersistFailure("Gagal menyimpan daftar layanan — perubahan hanya tersimpan di memori dan bisa hilang bila aplikasi ditutup.");
+        }
+    }
+
+    // FIX S4: laporkan kegagalan simpan lewat kanal yang tersedia. Toast
+    // selalu tampil; log pool hanya bila pool sudah dibuat (getPool()
+    // melempar bila poolState masih null, jadi dicek dulu). Logcat sebagai
+    // jejak terakhir bila penulisan log pool gagal.
+    private final void reportPersistFailure(String message) {
+        try {
+            if (this.poolState.getValue() != null) {
+                getPool().log("layanan", message);
+            }
+        } catch (Throwable unused) {
+            android.util.Log.e("Sodium", message);
+        }
+        showDataNotice(message);
+    }
+
+    // FIX S4: simpan sinkron (commit) untuk operasi kritis — setelah hapus
+    // layanan. commit() mengembalikan false bila tulis gagal, sehingga
+    // kegagalan bisa dideteksi (apply() tidak memberi tahu). Mengembalikan
+    // true bila daftar berhasil tersimpan di disk; false bila serialisasi
+    // gagal atau commit gagal — pelaporan dilakukan pemanggil supaya pesan
+    // tidak tampil dua kali.
+    private final boolean persistServicesSync() {
+        ServiceStore serviceStore = ServiceStore.INSTANCE;
+        SharedPreferences sharedPreferences = this.prefs;
+        if (sharedPreferences == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences = null;
+        }
+        try {
+            return serviceStore.saveSync(sharedPreferences, ServiceCatalog.INSTANCE.getServices().toList());
+        } catch (JSONException e) {
+            return false;
         }
     }
 
@@ -819,7 +863,12 @@ public final class MainActivity extends ComponentActivity {
             }
             sharedPreferences.edit().putStringSet("pinned", CollectionsKt.toSet(this.pinnedState)).apply();
         }
-        persistServices();
+        // FIX S4: hapus memakai simpan sinkron (commit) — bila tulis gagal,
+        // pengguna diberi tahu; kalau tidak, layanan yang sudah dihapus di
+        // memori bisa muncul lagi saat aplikasi dibuka ulang tanpa jejak.
+        if (!persistServicesSync()) {
+            reportPersistFailure("Layanan dihapus di memori, tapi daftar baru GAGAL tersimpan di disk — layanan bisa muncul lagi saat aplikasi dibuka ulang.");
+        }
         rebuildPool();
         if (!wipeData) {
             getPool().log("layanan", "Layanan dihapus: " + def.getName() + " (data login dipertahankan)");
