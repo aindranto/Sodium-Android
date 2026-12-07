@@ -68,6 +68,12 @@ final class MainActivityKt$SpikeApp$4$1 extends SuspendLambda implements Functio
         IntrinsicsKt.getCOROUTINE_SUSPENDED();
         if (this.label == 0) {
             ResultKt.throwOnFailure(obj);
+            // FIX S5: simpan layar yang sedang dibuka setiap kali efek ini
+            // jalan ulang (kuncinya: pool, layanan aktif, layar) — jadi
+            // layar terakhir bertahan bila proses dibunuh OS. Disimpan
+            // SEBELUM pengecekan Main, supaya layar non-Main (Tambah /
+            // Kelola / Diagnostik / Pengaturan) juga tercatat.
+            SessionState.saveScreen(this.$container.getContext(), MainActivityKt.SpikeApp$lambda$1(this.$screen$delegate));
             if (Intrinsics.areEqual(MainActivityKt.SpikeApp$lambda$1(this.$screen$delegate), Screen.Main.INSTANCE) && (strSpikeApp$lambda$7 = MainActivityKt.SpikeApp$lambda$7(this.$selectedId$delegate)) != null && this.$pool.getRuntimes().get(strSpikeApp$lambda$7) != null) {
                 this.$onServiceOpened.invoke(strSpikeApp$lambda$7);
                 this.$pool.show(strSpikeApp$lambda$7, this.$container);

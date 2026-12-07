@@ -38,8 +38,10 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.ProxyConfig;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import kotlin.Metadata;
 import kotlin.Unit;
@@ -227,6 +229,16 @@ public final class MainActivity extends ComponentActivity {
             dataNotice = "Data layanan rusak dan tidak ada cadangan yang valid — daftar dikosongkan sementara, data tersimpan tidak dihapus.";
         }
         setPool(createPool());
+        // FIX S5: pulihkan URL terakhir tiap layanan dari sesi tersimpan
+        // (ditulis di onPause/onSaveInstanceState). Runtime tanpa URL
+        // tersimpan tetap memakai URL awal layanan (def) saat show().
+        Map<String, String> resumeUrls = SessionState.loadSessionUrls(this);
+        for (Map.Entry<String, ServiceRuntime> entry : getPool().getRuntimes().entrySet()) {
+            String resumeUrl = resumeUrls.get(entry.getKey());
+            if (resumeUrl != null) {
+                entry.getValue().setCurrentUrl(resumeUrl);
+            }
+        }
         if (dataNotice != null) {
             getPool().log("layanan", dataNotice);
             showDataNotice(dataNotice);
@@ -653,6 +665,40 @@ public final class MainActivity extends ComponentActivity {
         ServiceCatalog.INSTANCE.replaceAll(order);
         mainActivity.persistServices();
         return Unit.INSTANCE;
+    }
+
+    // FIX S5: proses bisa dibunuh OS kapan saja saat aplikasi di latar
+    // belakang — simpan state sesi minimal (URL terakhir tiap layanan)
+    // di onPause (selalu dipanggil sebelum aplikasi ke latar) dan di
+    // onSaveInstanceState (cadangan untuk jalur recreate sistem).
+    // Layanan aktif sudah tersimpan lewat last_service
+    // (recordServiceOpened); layar tersimpan lewat efek di SpikeApp.
+    // State WebView penuh (scroll/riwayat/form) sengaja tidak disimpan.
+    @Override
+    protected void onPause() {
+        saveSessionState();
+        super.onPause();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        saveSessionState();
+        super.onSaveInstanceState(outState);
+    }
+
+    private final void saveSessionState() {
+        WebViewPoolManager pool = this.poolState.getValue();
+        if (pool == null) {
+            return;
+        }
+        Map<String, String> urls = new LinkedHashMap<>();
+        for (Map.Entry<String, ServiceRuntime> entry : pool.getRuntimes().entrySet()) {
+            String currentUrl = entry.getValue().getCurrentUrl();
+            if (currentUrl != null) {
+                urls.put(entry.getKey(), currentUrl);
+            }
+        }
+        SessionState.saveSessionUrls(this, urls);
     }
 
     private final WebViewPoolManager createPool() {

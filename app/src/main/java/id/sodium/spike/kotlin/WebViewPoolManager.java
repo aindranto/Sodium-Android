@@ -139,8 +139,18 @@ public final class WebViewPoolManager {
         this.currentServiceId = serviceId;
         touch(serviceId);
         if (z) {
-            log("pool", "show " + serviceRuntime.getDef().getName() + ": WebView BARU dibuat → memuat " + serviceRuntime.getDef().getUrl());
-            webViewCreateWebView.loadUrl(serviceRuntime.getDef().getUrl());
+            // FIX S5: muat URL terakhir layanan bila ada dan masih se-host
+            // dengan URL awal layanan — navigasi di dalam situs yang sama
+            // dipulihkan, baik setelah evict maupun setelah proses dibunuh
+            // OS (URL disiapkan di onCreate dari sesi tersimpan). Bila URL
+            // tersimpan beda host (mis. URL layanan diubah di Kelola),
+            // pakai URL awal layanan — URL sesi sudah kedaluwarsa.
+            String startUrl = serviceRuntime.getCurrentUrl();
+            if (startUrl == null || !SessionState.sameHost(startUrl, serviceRuntime.getDef().getUrl())) {
+                startUrl = serviceRuntime.getDef().getUrl();
+            }
+            log("pool", "show " + serviceRuntime.getDef().getName() + ": WebView BARU dibuat → memuat " + startUrl);
+            webViewCreateWebView.loadUrl(startUrl);
         } else {
             log("pool", "show " + serviceRuntime.getDef().getName() + ": WebView lama ditampilkan lagi TANPA load ulang");
         }

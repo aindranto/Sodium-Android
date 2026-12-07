@@ -605,7 +605,10 @@ public final class MainActivityKt {
             ComposerKt.sourceInformationMarkerStart(composerStartRestartGroup, -1451615357, "CC(remember):MainActivity.kt#9igjgp");
             Object objRememberedValue2 = composerStartRestartGroup.rememberedValue();
             if (objRememberedValue2 == Composer.Companion.getEmpty()) {
-                objRememberedValue2 = SnapshotStateKt.mutableStateOf$default(Screen.Main.INSTANCE, null, 2, null);
+                // FIX S5: pulihkan layar terakhir dari sesi tersimpan (bila
+                // proses dibunuh OS), bukan selalu Main. frameLayout ada di
+                // scope ini; Main bila belum ada sesi tersimpan.
+                objRememberedValue2 = SnapshotStateKt.mutableStateOf$default(SessionState.restoreScreen(frameLayout.getContext()), null, 2, null);
                 composerStartRestartGroup.updateRememberedValue(objRememberedValue2);
             }
             MutableState mutableState10 = (MutableState) objRememberedValue2;
