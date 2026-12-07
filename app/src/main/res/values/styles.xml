@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dipulihkan dari APK (values/styles.xml, JADX 1.5.7). -->
+    <style name="Theme.SodiumKotlinSpike" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#ffcf3f</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

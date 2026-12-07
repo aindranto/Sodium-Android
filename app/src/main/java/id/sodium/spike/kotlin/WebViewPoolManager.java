@@ -1,0 +1,344 @@
+// Dipulihkan dari APK — rekonstruksi, bukan source asli.
+// Asal: Sodium-App-0.7.3_0_sp5l.apk (SHA-256 ab885ad33446ee251ebf28cfe620c0da29cdb80ed883d803e5b39a855d0dcd9c) via JADX 1.5.7.
+// Output JADX berupa Java (Kotlin asli tidak dapat dipulihkan byte-per-byte);
+// file-file ini dikompilasi sebagai Java dalam package yang sama.
+// Perbaikan artefak decompile ditandai dengan komentar "RECOVERY-FIX".
+
+package id.sodium.spike.kotlin;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import androidx.compose.runtime.SnapshotStateKt;
+import androidx.compose.runtime.snapshots.SnapshotStateList;
+import androidx.compose.runtime.snapshots.SnapshotStateMap;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import kotlin.Metadata;
+import kotlin.collections.CollectionsKt;
+import kotlin.collections.MapsKt;
+import kotlin.jvm.functions.Function0;
+import kotlin.jvm.functions.Function1;
+import kotlin.jvm.internal.Intrinsics;
+import kotlin.ranges.RangesKt;
+import kotlin.text.MatchResult;
+import kotlin.text.Regex;
+import kotlin.text.StringsKt;
+
+/* JADX INFO: compiled from: PoolManager.kt */
+/* JADX INFO: loaded from: classes2.dex */
+@Metadata(d1 = {"\u0000t\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\u0010\b\n\u0000\n\u0002\u0018\u0002\n\u0002\u0010\u000e\n\u0002\u0010\u000b\n\u0002\b\b\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\b\u0003\n\u0002\u0018\u0002\n\u0002\b\u0003\n\u0002\u0010%\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010!\n\u0002\b\u0005\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u0002\n\u0002\b\u0007\n\u0002\u0018\u0002\n\u0002\b\t\n\u0002\u0018\u0002\n\u0002\b\u0004\b\u0007\u0018\u00002\u00020\u0001B1\u0012\u0006\u0010\u0002\u001a\u00020\u0003\u0012\f\u0010\u0004\u001a\b\u0012\u0004\u0012\u00020\u00060\u0005\u0012\u0012\u0010\u0007\u001a\u000e\u0012\u0004\u0012\u00020\t\u0012\u0004\u0012\u00020\n0\b¢\u0006\u0004\b\u000b\u0010\fJ\u0016\u0010(\u001a\u00020)2\u0006\u0010*\u001a\u00020\t2\u0006\u0010+\u001a\u00020\tJ\u0006\u0010,\u001a\u00020\u0006J\u0010\u0010-\u001a\u0004\u0018\u00010\u001d2\u0006\u0010.\u001a\u00020\tJ\u0016\u0010/\u001a\u00020\n2\u0006\u0010.\u001a\u00020\t2\u0006\u00100\u001a\u000201J\u000e\u00102\u001a\u00020)2\u0006\u00100\u001a\u000201J\u0010\u00103\u001a\u00020)2\u0006\u0010.\u001a\u00020\tH\u0002J\b\u00104\u001a\u00020)H\u0002J\u0018\u00105\u001a\u00020)2\u0006\u0010.\u001a\u00020\t2\u0006\u00106\u001a\u00020\tH\u0002J\u0010\u00107\u001a\u00020\u001d2\u0006\u00108\u001a\u00020\u0014H\u0003J\u0018\u00109\u001a\u00020\n2\u0006\u0010:\u001a\u00020;2\u0006\u0010<\u001a\u00020\tH\u0002J\u000e\u0010=\u001a\u00020)2\u0006\u0010.\u001a\u00020\tJ\u000e\u0010>\u001a\u00020)2\u0006\u0010.\u001a\u00020\tR\u0017\u0010\u0004\u001a\b\u0012\u0004\u0012\u00020\u00060\u0005¢\u0006\b\n\u0000\u001a\u0004\b\r\u0010\u000eR\u001d\u0010\u0007\u001a\u000e\u0012\u0004\u0012\u00020\t\u0012\u0004\u0012\u00020\n0\b¢\u0006\b\n\u0000\u001a\u0004\b\u0007\u0010\u000fR\u0016\u0010\u0010\u001a\n \u0011*\u0004\u0018\u00010\u00030\u0003X\u0082\u0004¢\u0006\u0002\n\u0000R\u001d\u0010\u0012\u001a\u000e\u0012\u0004\u0012\u00020\t\u0012\u0004\u0012\u00020\u00140\u0013¢\u0006\b\n\u0000\u001a\u0004\b\u0015\u0010\u0016R\u0017\u0010\u0017\u001a\b\u0012\u0004\u0012\u00020\t0\u0018¢\u0006\b\n\u0000\u001a\u0004\b\u0019\u0010\u001aR\u001a\u0010\u001b\u001a\u000e\u0012\u0004\u0012\u00020\t\u0012\u0004\u0012\u00020\u001d0\u001cX\u0082\u0004¢\u0006\u0002\n\u0000R\u0014\u0010\u001e\u001a\b\u0012\u0004\u0012\u00020\t0\u001fX\u0082\u0004¢\u0006\u0002\n\u0000R\"\u0010!\u001a\u0004\u0018\u00010\t2\b\u0010 \u001a\u0004\u0018\u00010\t@BX\u0086\u000e¢\u0006\b\n\u0000\u001a\u0004\b\"\u0010#R\u000e\u0010$\u001a\u00020%X\u0082\u0004¢\u0006\u0002\n\u0000R\u000e\u0010&\u001a\u00020'X\u0082\u0004¢\u0006\u0002\n\u0000¨\u0006?"}, d2 = {"Lid/sodium/spike/kotlin/WebViewPoolManager;", "", "context", "Landroid/content/Context;", "aliveLimit", "Lkotlin/Function0;", "", "isPinned", "Lkotlin/Function1;", "", "", "<init>", "(Landroid/content/Context;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V", "getAliveLimit", "()Lkotlin/jvm/functions/Function0;", "()Lkotlin/jvm/functions/Function1;", "appContext", "kotlin.jvm.PlatformType", "runtimes", "Landroidx/compose/runtime/snapshots/SnapshotStateMap;", "Lid/sodium/spike/kotlin/ServiceRuntime;", "getRuntimes", "()Landroidx/compose/runtime/snapshots/SnapshotStateMap;", "events", "Landroidx/compose/runtime/snapshots/SnapshotStateList;", "getEvents", "()Landroidx/compose/runtime/snapshots/SnapshotStateList;", "webViews", "", "Landroid/webkit/WebView;", "mru", "", "value", "currentServiceId", "getCurrentServiceId", "()Ljava/lang/String;", "timeFmt", "Ljava/text/SimpleDateFormat;", "unreadRegex", "Lkotlin/text/Regex;", "log", "", "tag", "message", "aliveCount", "webViewOf", "serviceId", "show", "container", "Landroid/view/ViewGroup;", "detachCurrent", "touch", "evictIfNeeded", "evict", "reason", "createWebView", "rt", "isInitialUrl", "def", "Lid/sodium/spike/kotlin/ServiceDef;", "url", "plantMarker", "checkMarker", "app"}, k = 1, mv = {2, 2, 0}, xi = 48)
+public final class WebViewPoolManager {
+    public static final int $stable = 8;
+    private final Function0<Integer> aliveLimit;
+    private final Context appContext;
+    private String currentServiceId;
+    private final SnapshotStateList<String> events;
+    private final Function1<String, Boolean> isPinned;
+    private final List<String> mru;
+    private final SnapshotStateMap<String, ServiceRuntime> runtimes;
+    private final SimpleDateFormat timeFmt;
+    private final Regex unreadRegex;
+    private final Map<String, WebView> webViews;
+
+    /* JADX WARN: Multi-variable type inference failed */
+    public WebViewPoolManager(Context context, Function0<Integer> aliveLimit, Function1<? super String, Boolean> isPinned) {
+        Intrinsics.checkNotNullParameter(context, "context");
+        Intrinsics.checkNotNullParameter(aliveLimit, "aliveLimit");
+        Intrinsics.checkNotNullParameter(isPinned, "isPinned");
+        this.aliveLimit = aliveLimit;
+        this.isPinned = (Function1<String, Boolean>) isPinned;
+        this.appContext = context.getApplicationContext();
+        this.runtimes = SnapshotStateKt.mutableStateMapOf();
+        this.events = SnapshotStateKt.mutableStateListOf();
+        this.webViews = new LinkedHashMap();
+        this.mru = new ArrayList();
+        this.timeFmt = new SimpleDateFormat("HH:mm:ss", Locale.US);
+        this.unreadRegex = new Regex("\\((\\d+)\\)");
+        for (ServiceDef serviceDef : ServiceCatalog.INSTANCE.getServices()) {
+            this.runtimes.put(serviceDef.getId(), new ServiceRuntime(serviceDef));
+        }
+        log("pool", "PoolManager dibuat; batas hidup=" + this.aliveLimit.invoke());
+    }
+
+    public final Function0<Integer> getAliveLimit() {
+        return this.aliveLimit;
+    }
+
+    public final Function1<String, Boolean> isPinned() {
+        return this.isPinned;
+    }
+
+    public final SnapshotStateMap<String, ServiceRuntime> getRuntimes() {
+        return this.runtimes;
+    }
+
+    public final SnapshotStateList<String> getEvents() {
+        return this.events;
+    }
+
+    public final String getCurrentServiceId() {
+        return this.currentServiceId;
+    }
+
+    public final void log(String tag, String message) {
+        Intrinsics.checkNotNullParameter(tag, "tag");
+        Intrinsics.checkNotNullParameter(message, "message");
+        this.events.add(0, this.timeFmt.format(new Date()) + " [" + tag + "] " + message);
+        while (this.events.size() > 300) {
+            SnapshotStateList<String> snapshotStateList = this.events;
+            snapshotStateList.remove(CollectionsKt.getLastIndex(snapshotStateList));
+        }
+    }
+
+    public final int aliveCount() {
+        return this.webViews.size();
+    }
+
+    public final WebView webViewOf(String serviceId) {
+        Intrinsics.checkNotNullParameter(serviceId, "serviceId");
+        return this.webViews.get(serviceId);
+    }
+
+    public final boolean show(String serviceId, ViewGroup container) {
+        boolean z;
+        Intrinsics.checkNotNullParameter(serviceId, "serviceId");
+        Intrinsics.checkNotNullParameter(container, "container");
+        ServiceRuntime serviceRuntime = (ServiceRuntime) MapsKt.getValue(this.runtimes, serviceId);
+        detachCurrent(container);
+        WebView webViewCreateWebView = this.webViews.get(serviceId);
+        if (webViewCreateWebView == null) {
+            webViewCreateWebView = createWebView(serviceRuntime);
+            this.webViews.put(serviceId, webViewCreateWebView);
+            serviceRuntime.setState(AliveState.ALIVE);
+            z = true;
+        } else {
+            z = false;
+        }
+        container.addView(webViewCreateWebView, new ViewGroup.LayoutParams(-1, -1));
+        webViewCreateWebView.setVisibility(0);
+        this.currentServiceId = serviceId;
+        touch(serviceId);
+        if (z) {
+            log("pool", "show " + serviceRuntime.getDef().getName() + ": WebView BARU dibuat → memuat " + serviceRuntime.getDef().getUrl());
+            webViewCreateWebView.loadUrl(serviceRuntime.getDef().getUrl());
+        } else {
+            log("pool", "show " + serviceRuntime.getDef().getName() + ": WebView lama ditampilkan lagi TANPA load ulang");
+        }
+        evictIfNeeded();
+        return z;
+    }
+
+    public final void detachCurrent(ViewGroup container) {
+        WebView webView;
+        Intrinsics.checkNotNullParameter(container, "container");
+        String str = this.currentServiceId;
+        if (str == null || (webView = this.webViews.get(str)) == null) {
+            return;
+        }
+        if (webView.getParent() == container) {
+            container.removeView(webView);
+            log("pool", "hide " + ((ServiceRuntime) MapsKt.getValue(this.runtimes, str)).getDef().getName() + ": dilepas dari layar, tetap hidup (tidak di-destroy)");
+        }
+        this.currentServiceId = null;
+    }
+
+    private final void touch(String serviceId) {
+        this.mru.remove(serviceId);
+        this.mru.add(serviceId);
+    }
+
+    private final void evictIfNeeded() {
+        Object next;
+        int iCoerceAtLeast = RangesKt.coerceAtLeast(this.aliveLimit.invoke().intValue(), 1);
+        while (this.webViews.size() > iCoerceAtLeast) {
+            Iterator<String> it = this.mru.iterator();
+            while (true) {
+                if (!it.hasNext()) {
+                    next = null;
+                    break;
+                }
+                next = it.next();
+                String str = (String) next;
+                if (!Intrinsics.areEqual(str, this.currentServiceId) && !this.isPinned.invoke(str).booleanValue() && this.webViews.containsKey(str)) {
+                    break;
+                }
+            }
+            String str2 = (String) next;
+            if (str2 == null) {
+                return;
+            } else {
+                evict(str2, "melewati batas hidup (" + iCoerceAtLeast + ")");
+            }
+        }
+    }
+
+    private final void evict(String serviceId, String reason) {
+        WebView webViewRemove = this.webViews.remove(serviceId);
+        if (webViewRemove == null) {
+            return;
+        }
+        this.mru.remove(serviceId);
+        ViewParent parent = webViewRemove.getParent();
+        ViewGroup viewGroup = parent instanceof ViewGroup ? (ViewGroup) parent : null;
+        if (viewGroup != null) {
+            viewGroup.removeView(webViewRemove);
+        }
+        webViewRemove.destroy();
+        ServiceRuntime serviceRuntime = (ServiceRuntime) MapsKt.getValue(this.runtimes, serviceId);
+        serviceRuntime.setState(AliveState.EVICTED);
+        log("evict", serviceRuntime.getDef().getName() + " di-destroy (" + reason + "). Storage/sesi TIDAK dihapus.");
+    }
+
+    private final WebView createWebView(final ServiceRuntime rt) {
+        final ServiceDef def = rt.getDef();
+        WebView webView = new WebView(this.appContext);
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setLoadWithOverviewMode(def.getDesktopUa());
+        settings.setUseWideViewPort(def.getDesktopUa());
+        if (def.getDesktopUa()) {
+            settings.setUserAgentString(ServiceCatalog.DESKTOP_UA);
+        }
+        webView.setWebViewClient(new WebViewClient() { // from class: id.sodium.spike.kotlin.WebViewPoolManager.createWebView.2
+            @Override // android.webkit.WebViewClient
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                ServiceRuntime serviceRuntime = rt;
+                serviceRuntime.setPageStartedCount(serviceRuntime.getPageStartedCount() + 1);
+                if (url != null && WebViewPoolManager.this.isInitialUrl(def, url)) {
+                    ServiceRuntime serviceRuntime2 = rt;
+                    serviceRuntime2.setInitialLoadCount(serviceRuntime2.getInitialLoadCount() + 1);
+                    WebViewPoolManager.this.log("load", def.getName() + ": onPageStarted URL awal ke-" + rt.getInitialLoadCount() + " (" + url + ")");
+                } else {
+                    WebViewPoolManager.this.log("load", def.getName() + ": onPageStarted (" + url + ")");
+                }
+                rt.setCurrentUrl(url);
+            }
+
+            @Override // android.webkit.WebViewClient
+            public void onPageFinished(WebView view, String url) {
+                WebViewPoolManager.this.log("load", def.getName() + ": onPageFinished (" + url + ")");
+                rt.setCurrentUrl(url);
+            }
+
+            @Override // android.webkit.WebViewClient
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                CharSequence description;
+                Integer numValueOf;
+                if (request == null || !request.isForMainFrame()) {
+                    return;
+                }
+                WebViewPoolManager webViewPoolManager = WebViewPoolManager.this;
+                String name = def.getName();
+                if (error != null) {
+                    description = error.getDescription();
+                    numValueOf = Integer.valueOf(error.getErrorCode());
+                } else {
+                    description = null;
+                    numValueOf = null;
+                }
+                webViewPoolManager.log("error", name + ": " + ((Object) description) + " (" + numValueOf + ") pada " + request.getUrl());
+            }
+
+            @Override // android.webkit.WebViewClient
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                ServiceRuntime serviceRuntime = rt;
+                serviceRuntime.setRenderProcessGoneCount(serviceRuntime.getRenderProcessGoneCount() + 1);
+                WebViewPoolManager.this.log("error", def.getName() + ": renderer MATI (didCrash=" + (detail != null ? Boolean.valueOf(detail.didCrash()) : null) + "). WebView dibuang; sesi di storage tidak ikut hilang.");
+                if (WebViewPoolManager.this.webViews.get(def.getId()) == view) {
+                    WebViewPoolManager.this.webViews.remove(def.getId());
+                    WebViewPoolManager.this.mru.remove(def.getId());
+                    rt.setState(AliveState.NOT_CREATED);
+                    if (Intrinsics.areEqual(WebViewPoolManager.this.getCurrentServiceId(), def.getId())) {
+                        WebViewPoolManager.this.currentServiceId = null;
+                    }
+                }
+                return true;
+            }
+        });
+        webView.setWebChromeClient(new WebChromeClient() { // from class: id.sodium.spike.kotlin.WebViewPoolManager.createWebView.3
+            @Override // android.webkit.WebChromeClient
+            public void onReceivedTitle(WebView view, String title) {
+                String string;
+                MatchResult matchResultFind$default;
+                List<String> groupValues;
+                String str;
+                rt.setTitle(title);
+                ServiceRuntime serviceRuntime = rt;
+                Integer intOrNull = null;
+                if (title != null && (matchResultFind$default = Regex.find$default(WebViewPoolManager.this.unreadRegex, title, 0, 2, null)) != null && (groupValues = matchResultFind$default.getGroupValues()) != null && (str = groupValues.get(1)) != null) {
+                    intOrNull = StringsKt.toIntOrNull(str);
+                }
+                serviceRuntime.setUnread(intOrNull);
+                WebViewPoolManager webViewPoolManager = WebViewPoolManager.this;
+                String name = def.getName();
+                Integer unread = rt.getUnread();
+                if (unread == null || (string = unread.toString()) == null) {
+                    string = "-";
+                }
+                webViewPoolManager.log("title", name + ": judul=\"" + title + "\" unread=" + string);
+            }
+        });
+        return webView;
+    }
+
+    private static final String isInitialUrl$host(String str) {
+        String host = Uri.parse(str).getHost();
+        return host == null ? "" : host;
+    }
+
+    /* JADX INFO: Access modifiers changed from: private */
+    public final boolean isInitialUrl(ServiceDef def, String url) {
+        return Intrinsics.areEqual(isInitialUrl$host(url), isInitialUrl$host(def.getUrl()));
+    }
+
+    public final void plantMarker(final String serviceId) {
+        Intrinsics.checkNotNullParameter(serviceId, "serviceId");
+        WebView webView = this.webViews.get(serviceId);
+        if (webView == null) {
+            log("marker", ((ServiceRuntime) MapsKt.getValue(this.runtimes, serviceId)).getDef().getName() + ": tidak ada WebView hidup");
+        } else {
+            webView.evaluateJavascript("(function(){window.__sodiumMarker='MK-'+Date.now();window.__sodiumSetAt=new Date().toISOString();return window.__sodiumMarker;})()", new ValueCallback() { // from class: id.sodium.spike.kotlin.WebViewPoolManager$$ExternalSyntheticLambda0
+                @Override // android.webkit.ValueCallback
+                public final void onReceiveValue(Object obj) {
+                    WebViewPoolManager webViewPoolManager = WebViewPoolManager.this;
+                    webViewPoolManager.log("marker", ((ServiceRuntime) MapsKt.getValue(webViewPoolManager.runtimes, serviceId)).getDef().getName() + ": penanda ditanam → " + ((String) obj));
+                }
+            });
+        }
+    }
+
+    public final void checkMarker(final String serviceId) {
+        Intrinsics.checkNotNullParameter(serviceId, "serviceId");
+        WebView webView = this.webViews.get(serviceId);
+        if (webView == null) {
+            log("marker", ((ServiceRuntime) MapsKt.getValue(this.runtimes, serviceId)).getDef().getName() + ": tidak ada WebView hidup");
+        } else {
+            webView.evaluateJavascript("(function(){return JSON.stringify({marker:window.__sodiumMarker||null,setAt:window.__sodiumSetAt||null,title:document.title,url:location.href,scrollY:Math.round(window.scrollY)});})()", new ValueCallback() { // from class: id.sodium.spike.kotlin.WebViewPoolManager$$ExternalSyntheticLambda1
+                @Override // android.webkit.ValueCallback
+                public final void onReceiveValue(Object obj) {
+                    WebViewPoolManager webViewPoolManager = WebViewPoolManager.this;
+                    webViewPoolManager.log("marker", ((ServiceRuntime) MapsKt.getValue(webViewPoolManager.runtimes, serviceId)).getDef().getName() + ": cek penanda → " + ((String) obj));
+                }
+            });
+        }
+    }
+}

@@ -1,0 +1,819 @@
+// Dipulihkan dari APK — rekonstruksi, bukan source asli.
+// Asal: Sodium-App-0.7.3_0_sp5l.apk (SHA-256 ab885ad33446ee251ebf28cfe620c0da29cdb80ed883d803e5b39a855d0dcd9c) via JADX 1.5.7.
+// Output JADX berupa Java (Kotlin asli tidak dapat dipulihkan byte-per-byte);
+// file-file ini dikompilasi sebagai Java dalam package yang sama.
+// Perbaikan artefak decompile ditandai dengan komentar "RECOVERY-FIX".
+
+package id.sodium.spike.kotlin;
+
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.CookieManager;
+import android.webkit.WebStorage;
+import android.webkit.WebView;
+import android.widget.FrameLayout;
+import androidx.activity.ComponentActivity;
+import androidx.activity.compose.ComponentActivityKt;
+import androidx.compose.foundation.DarkThemeKt;
+import androidx.compose.foundation.layout.SizeKt;
+import androidx.compose.material3.MaterialThemeKt;
+import androidx.compose.material3.SurfaceKt;
+import androidx.compose.runtime.Composer;
+import androidx.compose.runtime.ComposerKt;
+import androidx.compose.runtime.MutableIntState;
+import androidx.compose.runtime.MutableLongState;
+import androidx.compose.runtime.MutableState;
+import androidx.compose.runtime.SnapshotIntStateKt;
+import androidx.compose.runtime.SnapshotLongStateKt;
+import androidx.compose.runtime.SnapshotStateKt;
+import androidx.compose.runtime.SnapshotStateKt;
+import androidx.compose.runtime.internal.ComposableLambdaKt;
+import androidx.compose.runtime.snapshots.SnapshotStateList;
+import androidx.compose.ui.Modifier;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.webkit.ProxyConfig;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
+import kotlin.Metadata;
+import kotlin.Unit;
+import kotlin.collections.CollectionsKt;
+import kotlin.collections.SetsKt;
+import kotlin.jvm.functions.Function0;
+import kotlin.jvm.functions.Function1;
+import kotlin.jvm.functions.Function2;
+import kotlin.jvm.internal.Intrinsics;
+import kotlin.text.StringsKt;
+import kotlinx.coroutines.scheduling.WorkQueueKt;
+import org.json.JSONException;
+
+/* JADX INFO: compiled from: MainActivity.kt */
+/* JADX INFO: loaded from: classes2.dex */
+@Metadata(d1 = {"\u0000`\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\b\u0003\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\b\u0007\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\u0010\u000e\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u000b\n\u0002\b\u0002\n\u0002\u0010\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u0007\n\u0002\u0018\u0002\n\u0002\b\b\b\u0007\u0018\u00002\u00020\u0001B\u0007¢\u0006\u0004\b\u0002\u0010\u0003J\u0012\u0010\u001e\u001a\u00020\u001f2\b\u0010 \u001a\u0004\u0018\u00010!H\u0014J\b\u0010\"\u001a\u00020\nH\u0002J\b\u0010#\u001a\u00020\u001fH\u0002J\u0010\u0010$\u001a\u00020\u001f2\u0006\u0010%\u001a\u00020\u0015H\u0002J\u0010\u0010&\u001a\u00020\u001f2\u0006\u0010%\u001a\u00020\u0015H\u0002J\u0010\u0010'\u001a\u00020\u001f2\u0006\u0010(\u001a\u00020)H\u0002J\u0010\u0010*\u001a\u00020\u001f2\u0006\u0010+\u001a\u00020)H\u0002J\u0018\u0010,\u001a\u00020\u001f2\u0006\u0010(\u001a\u00020)2\u0006\u0010-\u001a\u00020\u001cH\u0002J\u0010\u0010.\u001a\u00020\u001f2\u0006\u0010/\u001a\u00020\u0015H\u0002J\b\u00100\u001a\u00020\u001fH\u0002R\u000e\u0010\u0004\u001a\u00020\u0005X\u0082.¢\u0006\u0002\n\u0000R\u000e\u0010\u0006\u001a\u00020\u0007X\u0082.¢\u0006\u0002\n\u0000R\u0016\u0010\b\u001a\n\u0012\u0006\u0012\u0004\u0018\u00010\n0\tX\u0082\u0004¢\u0006\u0002\n\u0000R$\u0010\f\u001a\u00020\n2\u0006\u0010\u000b\u001a\u00020\n8B@BX\u0082\u000e¢\u0006\f\u001a\u0004\b\r\u0010\u000e\"\u0004\b\u000f\u0010\u0010R\u000e\u0010\u0011\u001a\u00020\u0012X\u0082\u0004¢\u0006\u0002\n\u0000R\u0014\u0010\u0013\u001a\b\u0012\u0004\u0012\u00020\u00150\u0014X\u0082\u0004¢\u0006\u0002\n\u0000R\u0014\u0010\u0016\u001a\b\u0012\u0004\u0012\u00020\u00170\tX\u0082\u0004¢\u0006\u0002\n\u0000R\u0016\u0010\u0018\u001a\n\u0012\u0006\u0012\u0004\u0018\u00010\u00150\tX\u0082\u0004¢\u0006\u0002\n\u0000R\u000e\u0010\u0019\u001a\u00020\u001aX\u0082\u0004¢\u0006\u0002\n\u0000R\u0014\u0010\u001b\u001a\b\u0012\u0004\u0012\u00020\u001c0\tX\u0082\u0004¢\u0006\u0002\n\u0000R\u000e\u0010\u001d\u001a\u00020\u001cX\u0082\u000e¢\u0006\u0002\n\u0000¨\u00061"}, d2 = {"Lid/sodium/spike/kotlin/MainActivity;", "Landroidx/activity/ComponentActivity;", "<init>", "()V", "prefs", "Landroid/content/SharedPreferences;", "webContainer", "Landroid/widget/FrameLayout;", "poolState", "Landroidx/compose/runtime/MutableState;", "Lid/sodium/spike/kotlin/WebViewPoolManager;", "value", "pool", "getPool", "()Lid/sodium/spike/kotlin/WebViewPoolManager;", "setPool", "(Lid/sodium/spike/kotlin/WebViewPoolManager;)V", "aliveLimitState", "Landroidx/compose/runtime/MutableIntState;", "pinnedState", "Landroidx/compose/runtime/snapshots/SnapshotStateList;", "", "buttonSettingsState", "Lid/sodium/spike/kotlin/ButtonSettings;", "previousServiceState", "silenceUntilState", "Landroidx/compose/runtime/MutableLongState;", "coachSeenState", "", "migratedFromLegacy", "onCreate", "", "savedInstanceState", "Landroid/os/Bundle;", "createPool", "persistServices", "recordServiceOpened", "id", "togglePin", "addService", "def", "Lid/sodium/spike/kotlin/ServiceDef;", "applyEdit", "new", "deleteService", "wipeData", "wipeOriginData", "url", "rebuildPool", "app"}, k = 1, mv = {2, 2, 0}, xi = 48)
+public final class MainActivity extends ComponentActivity {
+    public static final int $stable = 8;
+    private boolean migratedFromLegacy;
+    private SharedPreferences prefs;
+    private FrameLayout webContainer;
+    private final MutableState<WebViewPoolManager> poolState = SnapshotStateKt.mutableStateOf$default(null, null, 2, null);
+    private final MutableIntState aliveLimitState = SnapshotIntStateKt.mutableIntStateOf(3);
+    private final SnapshotStateList<String> pinnedState = SnapshotStateKt.mutableStateListOf();
+    private final MutableState<ButtonSettings> buttonSettingsState = SnapshotStateKt.mutableStateOf$default(new ButtonSettings(0, false, 0, false, false, null, null, WorkQueueKt.MASK, null), null, 2, null);
+    private final MutableState<String> previousServiceState = SnapshotStateKt.mutableStateOf$default(null, null, 2, null);
+    private final MutableLongState silenceUntilState = SnapshotLongStateKt.mutableLongStateOf(0);
+    private final MutableState<Boolean> coachSeenState = SnapshotStateKt.mutableStateOf$default(false, null, 2, null);
+
+    private final WebViewPoolManager getPool() {
+        WebViewPoolManager value = this.poolState.getValue();
+        Intrinsics.checkNotNull(value);
+        return value;
+    }
+
+    private final void setPool(WebViewPoolManager webViewPoolManager) {
+        this.poolState.setValue(webViewPoolManager);
+    }
+
+    /* JADX WARN: Code duplicated, block: B:51:0x013f  */
+    @Override // androidx.activity.ComponentActivity, androidx.core.app.ComponentActivity, android.app.Activity
+    protected void onCreate(Bundle savedInstanceState) { // RECOVERY-FIX: override ComponentActivity.onCreate tidak boleh menambah checked exception; badan metode tidak memakai JSON
+        boolean z = false; // RECOVERY-FIX: assignment z ada di dalam if (!contains("last_service")); false = tidak ada migrasi.
+        super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        boolean z2 = (getResources().getConfiguration().uiMode & 48) == 32;
+        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        Intrinsics.checkNotNullExpressionValue(insetsController, "getInsetsController(...)");
+        insetsController.setAppearanceLightStatusBars(!z2);
+        insetsController.setAppearanceLightNavigationBars(!z2);
+        WebView.setWebContentsDebuggingEnabled(true);
+        SharedPreferences sharedPreferences = getSharedPreferences("sodium_kotlin_spike", 0);
+        Intrinsics.checkNotNullExpressionValue(sharedPreferences, "getSharedPreferences(...)");
+        this.prefs = sharedPreferences;
+        this.webContainer = new FrameLayout(this);
+        MutableIntState mutableIntState = this.aliveLimitState;
+        SharedPreferences sharedPreferences2 = this.prefs;
+        if (sharedPreferences2 == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences2 = null;
+        }
+        mutableIntState.setIntValue(sharedPreferences2.getInt("alive_limit", 3));
+        if (this.aliveLimitState.getIntValue() == 4) {
+            this.aliveLimitState.setIntValue(5);
+            SharedPreferences sharedPreferences3 = this.prefs;
+            if (sharedPreferences3 == null) {
+                Intrinsics.throwUninitializedPropertyAccessException("prefs");
+                sharedPreferences3 = null;
+            }
+            sharedPreferences3.edit().putInt("alive_limit", 5).apply();
+        }
+        SnapshotStateList<String> snapshotStateList = this.pinnedState;
+        SharedPreferences sharedPreferences4 = this.prefs;
+        if (sharedPreferences4 == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences4 = null;
+        }
+        Set<String> stringSet = sharedPreferences4.getStringSet("pinned", SetsKt.emptySet());
+        if (stringSet == null) {
+            stringSet = SetsKt.emptySet();
+        }
+        snapshotStateList.addAll(stringSet);
+        MutableState<ButtonSettings> mutableState = this.buttonSettingsState;
+        ButtonSettingsStore buttonSettingsStore = ButtonSettingsStore.INSTANCE;
+        SharedPreferences sharedPreferences5 = this.prefs;
+        if (sharedPreferences5 == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences5 = null;
+        }
+        mutableState.setValue(buttonSettingsStore.load(sharedPreferences5));
+        MutableState<String> mutableState2 = this.previousServiceState;
+        SharedPreferences sharedPreferences6 = this.prefs;
+        if (sharedPreferences6 == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences6 = null;
+        }
+        mutableState2.setValue(sharedPreferences6.getString("previous_service", null));
+        MutableLongState mutableLongState = this.silenceUntilState;
+        SharedPreferences sharedPreferences7 = this.prefs;
+        if (sharedPreferences7 == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences7 = null;
+        }
+        mutableLongState.setLongValue(sharedPreferences7.getLong("silence_until", 0L));
+        MutableState<Boolean> mutableState3 = this.coachSeenState;
+        SharedPreferences sharedPreferences8 = this.prefs;
+        if (sharedPreferences8 == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences8 = null;
+        }
+        mutableState3.setValue(Boolean.valueOf(sharedPreferences8.getBoolean("coach_logo_seen", false)));
+        ServiceStore serviceStore = ServiceStore.INSTANCE;
+        SharedPreferences sharedPreferences9 = this.prefs;
+        if (sharedPreferences9 == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences9 = null;
+        }
+        List<ServiceDef> listLoad = serviceStore.load(sharedPreferences9);
+        if (listLoad != null) {
+            ServiceCatalog.INSTANCE.replaceAll(listLoad);
+        } else {
+            SharedPreferences sharedPreferences10 = this.prefs;
+            if (sharedPreferences10 == null) {
+                Intrinsics.throwUninitializedPropertyAccessException("prefs");
+                sharedPreferences10 = null;
+            }
+            if (!sharedPreferences10.contains("last_service")) {
+                SharedPreferences sharedPreferences11 = this.prefs;
+                if (sharedPreferences11 == null) {
+                    Intrinsics.throwUninitializedPropertyAccessException("prefs");
+                    sharedPreferences11 = null;
+                }
+                z = sharedPreferences11.contains("alive_limit") || !this.pinnedState.isEmpty();
+            }
+            List<ServiceDef> listLegacyDefaults = z ? ServiceStore.INSTANCE.legacyDefaults() : CollectionsKt.emptyList();
+            ServiceCatalog.INSTANCE.replaceAll(listLegacyDefaults);
+            ServiceStore serviceStore2 = ServiceStore.INSTANCE;
+            SharedPreferences sharedPreferences12 = this.prefs;
+            if (sharedPreferences12 == null) {
+                Intrinsics.throwUninitializedPropertyAccessException("prefs");
+                sharedPreferences12 = null;
+            }
+            // RECOVERY-FIX: Kotlin asli tidak punya checked exception; onCreate sebagai override tidak boleh menambah throws.
+            try {
+                serviceStore2.save(sharedPreferences12, listLegacyDefaults);
+            } catch (JSONException e) {
+                // Gagal menyimpan hasil migrasi layanan bawaan; layanan tetap aktif di memori.
+            }
+            this.migratedFromLegacy = z;
+        }
+        setPool(createPool());
+        if (this.migratedFromLegacy) {
+            getPool().log("migrasi", "Layanan bawaan 0.2.0 dikonversi menjadi data pengguna (id sama persis, sesi di storage WebView yang sama — login dipertahankan).");
+        }
+        ComponentActivityKt.setContent$default(this, null, (Function2) ComposableLambdaKt.composableLambdaInstance(1953408983, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda9
+            @Override // kotlin.jvm.functions.Function2
+            public final Object invoke(Object obj, Object obj2) {
+                return MainActivity.onCreate$lambda$22(MainActivity.this, (Composer) obj, ((Integer) obj2).intValue());
+            }
+        }), 1, null);
+    }
+
+    static final Unit onCreate$lambda$22(final MainActivity mainActivity, Composer composer, int i) {
+        ComposerKt.sourceInformation(composer, "C511@24332L21,512@24443L2176,512@24407L2212:MainActivity.kt#w2tru3");
+        if (!composer.shouldExecute((i & 3) != 2, i & 1)) {
+            composer.skipToGroupEnd();
+        } else {
+            if (ComposerKt.isTraceInProgress()) {
+                ComposerKt.traceEventStart(1953408983, i, -1, "id.sodium.spike.kotlin.MainActivity.onCreate.<anonymous> (MainActivity.kt:511)");
+            }
+            MaterialThemeKt.MaterialTheme(DarkThemeKt.isSystemInDarkTheme(composer, 0) ? MainActivityKt.SodiumDarkScheme : MainActivityKt.SodiumLightScheme, null, null, (Function2) ComposableLambdaKt.rememberComposableLambda(-59065941, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda0
+                @Override // kotlin.jvm.functions.Function2
+                public final Object invoke(Object obj, Object obj2) {
+                    return MainActivity.onCreate$lambda$22$lambda$21(mainActivity, (Composer) obj, ((Integer) obj2).intValue());
+                }
+            }, composer, 54), composer, 3072, 6);
+            if (ComposerKt.isTraceInProgress()) {
+                ComposerKt.traceEventEnd();
+            }
+        }
+        return Unit.INSTANCE;
+    }
+
+    static final Unit onCreate$lambda$22$lambda$21(final MainActivity mainActivity, Composer composer, int i) {
+        ComposerKt.sourceInformation(composer, "C513@24504L2101,513@24461L2144:MainActivity.kt#w2tru3");
+        if (!composer.shouldExecute((i & 3) != 2, i & 1)) {
+            composer.skipToGroupEnd();
+        } else {
+            if (ComposerKt.isTraceInProgress()) {
+                ComposerKt.traceEventStart(-59065941, i, -1, "id.sodium.spike.kotlin.MainActivity.onCreate.<anonymous>.<anonymous> (MainActivity.kt:513)");
+            }
+            SurfaceKt.SurfaceT9BRK9s(SizeKt.fillMaxSize$default(Modifier.Companion, 0.0f, 1, null), null, 0L, 0L, 0.0f, 0.0f, null, (Function2) ComposableLambdaKt.rememberComposableLambda(-1768881552, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda6
+                @Override // kotlin.jvm.functions.Function2
+                public final Object invoke(Object obj, Object obj2) {
+                    return MainActivity.onCreate$lambda$22$lambda$21$lambda$20(mainActivity, (Composer) obj, ((Integer) obj2).intValue());
+                }
+            }, composer, 54), composer, 12582918, 126);
+            if (ComposerKt.isTraceInProgress()) {
+                ComposerKt.traceEventEnd();
+            }
+        }
+        return Unit.INSTANCE;
+    }
+
+    /* JADX WARN: Code duplicated, block: B:53:0x0181  */
+    /* JADX WARN: Code duplicated, block: B:58:0x01a8  */
+    /* JADX WARN: Code duplicated, block: B:63:0x01cf  */
+    /* JADX WARN: Code duplicated, block: B:68:0x01f4  */
+    /* JADX WARN: Code duplicated, block: B:71:0x022f  */
+    static final Unit onCreate$lambda$22$lambda$21$lambda$20(final MainActivity mainActivity, Composer composer, int i) {
+        FrameLayout frameLayout;
+        boolean zChangedInstance;
+        Object objRememberedValue;
+        boolean zChangedInstance2;
+        Object objRememberedValue2;
+        boolean zChangedInstance3;
+        Object objRememberedValue3;
+        boolean zChangedInstance4;
+        Object objRememberedValue4;
+        ComposerKt.sourceInformation(composer, "C518@24744L239,524@25069L23,526@25211L153,531@25462L168,537@25825L33,539@25975L181,543@26197L26,544@26265L25,545@26334L41,546@26421L143,514@24526L2061:MainActivity.kt#w2tru3");
+        if (!composer.shouldExecute((i & 3) != 2, i & 1)) {
+            composer.skipToGroupEnd();
+        } else {
+            if (ComposerKt.isTraceInProgress()) {
+                ComposerKt.traceEventStart(-1768881552, i, -1, "id.sodium.spike.kotlin.MainActivity.onCreate.<anonymous>.<anonymous>.<anonymous> (MainActivity.kt:514)");
+            }
+            WebViewPoolManager value = mainActivity.poolState.getValue();
+            Intrinsics.checkNotNull(value);
+            WebViewPoolManager webViewPoolManager = value;
+            FrameLayout frameLayout2 = mainActivity.webContainer;
+            if (frameLayout2 == null) {
+                Intrinsics.throwUninitializedPropertyAccessException("webContainer");
+                frameLayout2 = null;
+            }
+            int intValue = mainActivity.aliveLimitState.getIntValue();
+            ComposerKt.sourceInformationMarkerStart(composer, 911885663, "CC(remember):MainActivity.kt#9igjgp");
+            boolean zChangedInstance5 = composer.changedInstance(mainActivity);
+            Object objRememberedValue5 = composer.rememberedValue();
+            if (zChangedInstance5 || objRememberedValue5 == Composer.Companion.getEmpty()) {
+                objRememberedValue5 = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda11
+                    @Override // kotlin.jvm.functions.Function1
+                    public final Object invoke(Object obj) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$1$lambda$0(mainActivity, ((Integer) obj).intValue());
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue5);
+            }
+            Function1 function1 = (Function1) objRememberedValue5;
+            ComposerKt.sourceInformationMarkerEnd(composer);
+            SnapshotStateList<String> snapshotStateList = mainActivity.pinnedState;
+            ComposerKt.sourceInformationMarkerStart(composer, 911895847, "CC(remember):MainActivity.kt#9igjgp");
+            boolean zChangedInstance6 = composer.changedInstance(mainActivity);
+            Object objRememberedValue6 = composer.rememberedValue();
+            if (zChangedInstance6 || objRememberedValue6 == Composer.Companion.getEmpty()) {
+                objRememberedValue6 = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda12
+                    @Override // kotlin.jvm.functions.Function1
+                    public final Object invoke(Object obj) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$3$lambda$2(mainActivity, (String) obj);
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue6);
+            }
+            Function1 function2 = (Function1) objRememberedValue6;
+            ComposerKt.sourceInformationMarkerEnd(composer);
+            ButtonSettings value2 = mainActivity.buttonSettingsState.getValue();
+            ComposerKt.sourceInformationMarkerStart(composer, 911900521, "CC(remember):MainActivity.kt#9igjgp");
+            boolean zChangedInstance7 = composer.changedInstance(mainActivity);
+            Object objRememberedValue7 = composer.rememberedValue();
+            if (zChangedInstance7 || objRememberedValue7 == Composer.Companion.getEmpty()) {
+                objRememberedValue7 = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda13
+                    @Override // kotlin.jvm.functions.Function1
+                    public final Object invoke(Object obj) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$5$lambda$4(mainActivity, (ButtonSettings) obj);
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue7);
+            }
+            Function1 function3 = (Function1) objRememberedValue7;
+            ComposerKt.sourceInformationMarkerEnd(composer);
+            boolean zBooleanValue = mainActivity.coachSeenState.getValue().booleanValue();
+            ComposerKt.sourceInformationMarkerStart(composer, 911908568, "CC(remember):MainActivity.kt#9igjgp");
+            boolean zChangedInstance8 = composer.changedInstance(mainActivity);
+            Object objRememberedValue8 = composer.rememberedValue();
+            if (zChangedInstance8 || objRememberedValue8 == Composer.Companion.getEmpty()) {
+                objRememberedValue8 = new Function0() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda14
+                    @Override // kotlin.jvm.functions.Function0
+                    public final Object invoke() {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$7$lambda$6(mainActivity);
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue8);
+            }
+            Function0 function0 = (Function0) objRememberedValue8;
+            ComposerKt.sourceInformationMarkerEnd(composer);
+            SharedPreferences sharedPreferences = mainActivity.prefs;
+            if (sharedPreferences == null) {
+                Intrinsics.throwUninitializedPropertyAccessException("prefs");
+                sharedPreferences = null;
+            }
+            String string = sharedPreferences.getString("last_service", null);
+            String value3 = mainActivity.previousServiceState.getValue();
+            ComposerKt.sourceInformationMarkerStart(composer, 911920049, "CC(remember):MainActivity.kt#9igjgp");
+            boolean zChangedInstance9 = composer.changedInstance(mainActivity);
+            Object objRememberedValue9 = composer.rememberedValue();
+            if (zChangedInstance9 || objRememberedValue9 == Composer.Companion.getEmpty()) {
+                objRememberedValue9 = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda15
+                    @Override // kotlin.jvm.functions.Function1
+                    public final Object invoke(Object obj) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$9$lambda$8(mainActivity, (String) obj);
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue9);
+            }
+            Function1 function4 = (Function1) objRememberedValue9;
+            ComposerKt.sourceInformationMarkerEnd(composer);
+            long longValue = mainActivity.silenceUntilState.getLongValue();
+            ComposerKt.sourceInformationMarkerStart(composer, 911924997, "CC(remember):MainActivity.kt#9igjgp");
+            boolean zChangedInstance10 = composer.changedInstance(mainActivity);
+            Object objRememberedValue10 = composer.rememberedValue();
+            if (zChangedInstance10) {
+                frameLayout = frameLayout2;
+            } else {
+                frameLayout = frameLayout2;
+                if (objRememberedValue10 == Composer.Companion.getEmpty()) {
+                }
+                Function1 function5 = (Function1) objRememberedValue10;
+                ComposerKt.sourceInformationMarkerEnd(composer);
+                ComposerKt.sourceInformationMarkerStart(composer, 911931946, "CC(remember):MainActivity.kt#9igjgp");
+                zChangedInstance = composer.changedInstance(mainActivity);
+                objRememberedValue = composer.rememberedValue();
+                if (!zChangedInstance || objRememberedValue == Composer.Companion.getEmpty()) {
+                    objRememberedValue = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda2
+                        @Override // kotlin.jvm.functions.Function1
+                        public final Object invoke(Object obj) {
+                            return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$13$lambda$12(mainActivity, (ServiceDef) obj);
+                        }
+                    };
+                    composer.updateRememberedValue(objRememberedValue);
+                }
+                Function1 function6 = (Function1) objRememberedValue;
+                ComposerKt.sourceInformationMarkerEnd(composer);
+                ComposerKt.sourceInformationMarkerStart(composer, 911934121, "CC(remember):MainActivity.kt#9igjgp");
+                zChangedInstance2 = composer.changedInstance(mainActivity);
+                objRememberedValue2 = composer.rememberedValue();
+                if (!zChangedInstance2 || objRememberedValue2 == Composer.Companion.getEmpty()) {
+                    objRememberedValue2 = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda3
+                        @Override // kotlin.jvm.functions.Function1
+                        public final Object invoke(Object obj) {
+                            return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$15$lambda$14(mainActivity, (ServiceDef) obj);
+                        }
+                    };
+                    composer.updateRememberedValue(objRememberedValue2);
+                }
+                Function1 function7 = (Function1) objRememberedValue2;
+                ComposerKt.sourceInformationMarkerEnd(composer);
+                ComposerKt.sourceInformationMarkerStart(composer, 911936345, "CC(remember):MainActivity.kt#9igjgp");
+                zChangedInstance3 = composer.changedInstance(mainActivity);
+                objRememberedValue3 = composer.rememberedValue();
+                if (!zChangedInstance3 || objRememberedValue3 == Composer.Companion.getEmpty()) {
+                    objRememberedValue3 = new Function2() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda4
+                        @Override // kotlin.jvm.functions.Function2
+                        public final Object invoke(Object obj, Object obj2) {
+                            return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$17$lambda$16(mainActivity, (ServiceDef) obj, ((Boolean) obj2).booleanValue());
+                        }
+                    };
+                    composer.updateRememberedValue(objRememberedValue3);
+                }
+                Function2 function8 = (Function2) objRememberedValue3;
+                ComposerKt.sourceInformationMarkerEnd(composer);
+                ComposerKt.sourceInformationMarkerStart(composer, 911939231, "CC(remember):MainActivity.kt#9igjgp");
+                zChangedInstance4 = composer.changedInstance(mainActivity);
+                objRememberedValue4 = composer.rememberedValue();
+                if (!zChangedInstance4 || objRememberedValue4 == Composer.Companion.getEmpty()) {
+                    objRememberedValue4 = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda5
+                        @Override // kotlin.jvm.functions.Function1
+                        public final Object invoke(Object obj) {
+                            return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$19$lambda$18(mainActivity, (List) obj);
+                        }
+                    };
+                    composer.updateRememberedValue(objRememberedValue4);
+                }
+                ComposerKt.sourceInformationMarkerEnd(composer);
+                MainActivityKt.SpikeApp(webViewPoolManager, frameLayout, intValue, function1, snapshotStateList, function2, value2, function3, zBooleanValue, function0, string, value3, function4, longValue, function5, function6, function7, function8, (Function1) objRememberedValue4, composer, WebViewPoolManager.$stable, 0);
+                if (ComposerKt.isTraceInProgress()) {
+                    ComposerKt.traceEventEnd();
+                }
+            }
+            objRememberedValue10 = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda1
+                @Override // kotlin.jvm.functions.Function1
+                public final Object invoke(Object obj) {
+                    return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$11$lambda$10(mainActivity, ((Long) obj).longValue());
+                }
+            };
+            composer.updateRememberedValue(objRememberedValue10);
+            Function1 function9 = (Function1) objRememberedValue10;
+            ComposerKt.sourceInformationMarkerEnd(composer);
+            ComposerKt.sourceInformationMarkerStart(composer, 911931946, "CC(remember):MainActivity.kt#9igjgp");
+            zChangedInstance = composer.changedInstance(mainActivity);
+            objRememberedValue = composer.rememberedValue();
+            if (!zChangedInstance) {
+                objRememberedValue = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda2
+                    @Override // kotlin.jvm.functions.Function1
+                    public final Object invoke(Object obj) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$13$lambda$12(mainActivity, (ServiceDef) obj);
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue);
+            } else {
+                objRememberedValue = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda2
+                    @Override // kotlin.jvm.functions.Function1
+                    public final Object invoke(Object obj) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$13$lambda$12(mainActivity, (ServiceDef) obj);
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue);
+            }
+            Function1 function10 = (Function1) objRememberedValue;
+            ComposerKt.sourceInformationMarkerEnd(composer);
+            ComposerKt.sourceInformationMarkerStart(composer, 911934121, "CC(remember):MainActivity.kt#9igjgp");
+            zChangedInstance2 = composer.changedInstance(mainActivity);
+            objRememberedValue2 = composer.rememberedValue();
+            if (!zChangedInstance2) {
+                objRememberedValue2 = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda3
+                    @Override // kotlin.jvm.functions.Function1
+                    public final Object invoke(Object obj) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$15$lambda$14(mainActivity, (ServiceDef) obj);
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue2);
+            } else {
+                objRememberedValue2 = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda3
+                    @Override // kotlin.jvm.functions.Function1
+                    public final Object invoke(Object obj) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$15$lambda$14(mainActivity, (ServiceDef) obj);
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue2);
+            }
+            Function1 function11 = (Function1) objRememberedValue2;
+            ComposerKt.sourceInformationMarkerEnd(composer);
+            ComposerKt.sourceInformationMarkerStart(composer, 911936345, "CC(remember):MainActivity.kt#9igjgp");
+            zChangedInstance3 = composer.changedInstance(mainActivity);
+            objRememberedValue3 = composer.rememberedValue();
+            if (!zChangedInstance3) {
+                objRememberedValue3 = new Function2() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda4
+                    @Override // kotlin.jvm.functions.Function2
+                    public final Object invoke(Object obj, Object obj2) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$17$lambda$16(mainActivity, (ServiceDef) obj, ((Boolean) obj2).booleanValue());
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue3);
+            } else {
+                objRememberedValue3 = new Function2() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda4
+                    @Override // kotlin.jvm.functions.Function2
+                    public final Object invoke(Object obj, Object obj2) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$17$lambda$16(mainActivity, (ServiceDef) obj, ((Boolean) obj2).booleanValue());
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue3);
+            }
+            Function2 function12 = (Function2) objRememberedValue3;
+            ComposerKt.sourceInformationMarkerEnd(composer);
+            ComposerKt.sourceInformationMarkerStart(composer, 911939231, "CC(remember):MainActivity.kt#9igjgp");
+            zChangedInstance4 = composer.changedInstance(mainActivity);
+            objRememberedValue4 = composer.rememberedValue();
+            if (!zChangedInstance4) {
+                objRememberedValue4 = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda5
+                    @Override // kotlin.jvm.functions.Function1
+                    public final Object invoke(Object obj) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$19$lambda$18(mainActivity, (List) obj);
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue4);
+            } else {
+                objRememberedValue4 = new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda5
+                    @Override // kotlin.jvm.functions.Function1
+                    public final Object invoke(Object obj) {
+                        return MainActivity.onCreate$lambda$22$lambda$21$lambda$20$lambda$19$lambda$18(mainActivity, (List) obj);
+                    }
+                };
+                composer.updateRememberedValue(objRememberedValue4);
+            }
+            ComposerKt.sourceInformationMarkerEnd(composer);
+            MainActivityKt.SpikeApp(webViewPoolManager, frameLayout, intValue, function1, snapshotStateList, function2, value2, function3, zBooleanValue, function0, string, value3, function4, longValue, function9, function10, function11, function12, (Function1) objRememberedValue4, composer, WebViewPoolManager.$stable, 0);
+            if (ComposerKt.isTraceInProgress()) {
+                ComposerKt.traceEventEnd();
+            }
+        }
+        return Unit.INSTANCE;
+    }
+
+    static final Unit onCreate$lambda$22$lambda$21$lambda$20$lambda$1$lambda$0(MainActivity mainActivity, int i) {
+        mainActivity.aliveLimitState.setIntValue(i);
+        SharedPreferences sharedPreferences = mainActivity.prefs;
+        if (sharedPreferences == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences = null;
+        }
+        sharedPreferences.edit().putInt("alive_limit", i).apply();
+        mainActivity.getPool().log("setelan", "batas hidup diubah ke " + i);
+        return Unit.INSTANCE;
+    }
+
+    static final Unit onCreate$lambda$22$lambda$21$lambda$20$lambda$3$lambda$2(MainActivity mainActivity, String id2) {
+        Intrinsics.checkNotNullParameter(id2, "id");
+        mainActivity.togglePin(id2);
+        return Unit.INSTANCE;
+    }
+
+    static final Unit onCreate$lambda$22$lambda$21$lambda$20$lambda$5$lambda$4(MainActivity mainActivity, ButtonSettings s) {
+        Intrinsics.checkNotNullParameter(s, "s");
+        mainActivity.buttonSettingsState.setValue(s);
+        ButtonSettingsStore buttonSettingsStore = ButtonSettingsStore.INSTANCE;
+        SharedPreferences sharedPreferences = mainActivity.prefs;
+        if (sharedPreferences == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences = null;
+        }
+        buttonSettingsStore.save(sharedPreferences, s);
+        return Unit.INSTANCE;
+    }
+
+    static final Unit onCreate$lambda$22$lambda$21$lambda$20$lambda$7$lambda$6(MainActivity mainActivity) {
+        mainActivity.coachSeenState.setValue(true);
+        SharedPreferences sharedPreferences = mainActivity.prefs;
+        if (sharedPreferences == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences = null;
+        }
+        sharedPreferences.edit().putBoolean("coach_logo_seen", true).apply();
+        return Unit.INSTANCE;
+    }
+
+    static final Unit onCreate$lambda$22$lambda$21$lambda$20$lambda$9$lambda$8(MainActivity mainActivity, String id2) {
+        Intrinsics.checkNotNullParameter(id2, "id");
+        mainActivity.recordServiceOpened(id2);
+        return Unit.INSTANCE;
+    }
+
+    static final Unit onCreate$lambda$22$lambda$21$lambda$20$lambda$11$lambda$10(MainActivity mainActivity, long j) {
+        mainActivity.silenceUntilState.setLongValue(j);
+        SharedPreferences sharedPreferences = mainActivity.prefs;
+        if (sharedPreferences == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences = null;
+        }
+        sharedPreferences.edit().putLong("silence_until", j).apply();
+        return Unit.INSTANCE;
+    }
+
+    static final Unit onCreate$lambda$22$lambda$21$lambda$20$lambda$13$lambda$12(MainActivity mainActivity, ServiceDef def) {
+        Intrinsics.checkNotNullParameter(def, "def");
+        mainActivity.addService(def);
+        return Unit.INSTANCE;
+    }
+
+    static final Unit onCreate$lambda$22$lambda$21$lambda$20$lambda$15$lambda$14(MainActivity mainActivity, ServiceDef def) {
+        Intrinsics.checkNotNullParameter(def, "def");
+        mainActivity.applyEdit(def);
+        return Unit.INSTANCE;
+    }
+
+    static final Unit onCreate$lambda$22$lambda$21$lambda$20$lambda$17$lambda$16(MainActivity mainActivity, ServiceDef def, boolean z) {
+        Intrinsics.checkNotNullParameter(def, "def");
+        mainActivity.deleteService(def, z);
+        return Unit.INSTANCE;
+    }
+
+    static final Unit onCreate$lambda$22$lambda$21$lambda$20$lambda$19$lambda$18(MainActivity mainActivity, List order) {
+        Intrinsics.checkNotNullParameter(order, "order");
+        ServiceCatalog.INSTANCE.replaceAll(order);
+        mainActivity.persistServices();
+        return Unit.INSTANCE;
+    }
+
+    private final WebViewPoolManager createPool() {
+        return new WebViewPoolManager(this, new Function0() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda7
+            @Override // kotlin.jvm.functions.Function0
+            public final Object invoke() {
+                return Integer.valueOf(MainActivity.this.aliveLimitState.getIntValue());
+            }
+        }, new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda8
+            @Override // kotlin.jvm.functions.Function1
+            public final Object invoke(Object obj) {
+                return Boolean.valueOf(MainActivity.createPool$lambda$24(MainActivity.this, (String) obj));
+            }
+        });
+    }
+
+    static final boolean createPool$lambda$24(MainActivity mainActivity, String it) {
+        Intrinsics.checkNotNullParameter(it, "it");
+        return mainActivity.pinnedState.contains(it);
+    }
+
+    // RECOVERY-FIX: Kotlin asli tidak punya checked exception; JSONException dari ServiceStore.save dibungkus di sini supaya pemanggil (lambda Compose yang tidak boleh throws) bisa kompilasi.
+    private final void persistServices() {
+        ServiceStore serviceStore = ServiceStore.INSTANCE;
+        SharedPreferences sharedPreferences = this.prefs;
+        if (sharedPreferences == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences = null;
+        }
+        try {
+            serviceStore.save(sharedPreferences, ServiceCatalog.INSTANCE.getServices().toList());
+        } catch (JSONException e) {
+            // Gagal menyimpan daftar layanan (serialisasi JSON gagal — praktis tidak terjadi untuk field string sederhana); layanan tetap aktif di memori.
+        }
+    }
+
+    private final void recordServiceOpened(String id2) {
+        SharedPreferences sharedPreferences = this.prefs;
+        SharedPreferences sharedPreferences2 = null;
+        if (sharedPreferences == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences = null;
+        }
+        String string = sharedPreferences.getString("last_service", null);
+        if (Intrinsics.areEqual(string, id2)) {
+            return;
+        }
+        SharedPreferences sharedPreferences3 = this.prefs;
+        if (sharedPreferences3 == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+        } else {
+            sharedPreferences2 = sharedPreferences3;
+        }
+        SharedPreferences.Editor editorPutString = sharedPreferences2.edit().putString("last_service", id2);
+        if (string != null) {
+            editorPutString.putString("previous_service", string);
+            this.previousServiceState.setValue(string);
+        }
+        editorPutString.apply();
+    }
+
+    private final void togglePin(String id2) {
+        boolean zContains = this.pinnedState.contains(id2);
+        SnapshotStateList<String> snapshotStateList = this.pinnedState;
+        if (zContains) {
+            snapshotStateList.remove(id2);
+        } else {
+            snapshotStateList.add(id2);
+        }
+        SharedPreferences sharedPreferences = this.prefs;
+        if (sharedPreferences == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            sharedPreferences = null;
+        }
+        sharedPreferences.edit().putStringSet("pinned", CollectionsKt.toSet(this.pinnedState)).apply();
+        getPool().log("setelan", "pin diubah: " + id2 + " → " + this.pinnedState.contains(id2));
+    }
+
+    private final void addService(ServiceDef def) {
+        ServiceCatalog.INSTANCE.getServices().add(def);
+        persistServices();
+        getPool().getRuntimes().put(def.getId(), new ServiceRuntime(def));
+        getPool().log("layanan", "Layanan ditambah: " + def.getName() + " (" + def.getUrl() + ")");
+    }
+
+    private final void applyEdit(ServiceDef serviceDef) {
+        Iterator<ServiceDef> it = ServiceCatalog.INSTANCE.getServices().iterator();
+        int i = 0;
+        while (true) {
+            if (!it.hasNext()) {
+                i = -1;
+                break;
+            } else if (Intrinsics.areEqual(it.next().getId(), serviceDef.getId())) {
+                break;
+            } else {
+                i++;
+            }
+        }
+        if (i < 0) {
+            return;
+        }
+        ServiceDef serviceDef2 = ServiceCatalog.INSTANCE.getServices().get(i);
+        ServiceCatalog.INSTANCE.getServices().set(i, serviceDef);
+        persistServices();
+        if (!Intrinsics.areEqual(serviceDef2.getUrl(), serviceDef.getUrl()) || serviceDef2.getDesktopUa() != serviceDef.getDesktopUa()) {
+            rebuildPool();
+            getPool().log("layanan", "Layanan diubah (alamat/UA): " + serviceDef.getName() + " → " + serviceDef.getUrl() + "; pool dibangun ulang, sesi di storage tetap");
+            return;
+        }
+        getPool().log("layanan", "Layanan diubah (tampilan): " + serviceDef.getName());
+    }
+
+    private final void deleteService(final ServiceDef def, boolean wipeData) {
+        WebViewPoolManager pool = getPool();
+        FrameLayout frameLayout = this.webContainer;
+        SharedPreferences sharedPreferences = null;
+        if (frameLayout == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("webContainer");
+            frameLayout = null;
+        }
+        pool.detachCurrent(frameLayout);
+        WebView webViewWebViewOf = getPool().webViewOf(def.getId());
+        if (webViewWebViewOf != null) {
+            webViewWebViewOf.destroy();
+        }
+        if (wipeData) {
+            wipeOriginData(def.getUrl());
+        }
+        ServiceIconStore.INSTANCE.delete(this, def.getIconImage());
+        CollectionsKt.removeAll((List) ServiceCatalog.INSTANCE.getServices(), new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda10
+            @Override // kotlin.jvm.functions.Function1
+            public final Object invoke(Object obj) {
+                return Boolean.valueOf(MainActivity.deleteService$lambda$26(def, (ServiceDef) obj));
+            }
+        });
+        if (this.pinnedState.remove(def.getId())) {
+            SharedPreferences sharedPreferences2 = this.prefs;
+            if (sharedPreferences2 == null) {
+                Intrinsics.throwUninitializedPropertyAccessException("prefs");
+            } else {
+                sharedPreferences = sharedPreferences2;
+            }
+            sharedPreferences.edit().putStringSet("pinned", CollectionsKt.toSet(this.pinnedState)).apply();
+        }
+        persistServices();
+        rebuildPool();
+        getPool().log("layanan", "Layanan dihapus: " + def.getName() + (wipeData ? " + data login asal situsnya" : " (data login dipertahankan)"));
+    }
+
+    static final boolean deleteService$lambda$26(ServiceDef serviceDef, ServiceDef it) {
+        Intrinsics.checkNotNullParameter(it, "it");
+        return Intrinsics.areEqual(it.getId(), serviceDef.getId());
+    }
+
+    private final void wipeOriginData(String url) {
+        try {
+            Uri uri = Uri.parse(url);
+            String host = uri.getHost();
+            if (host != null) {
+                String scheme = uri.getScheme();
+                if (scheme == null) {
+                    scheme = ProxyConfig.MATCH_HTTPS;
+                }
+                WebStorage.getInstance().deleteOrigin(scheme + "://" + host);
+                CookieManager cookieManager = CookieManager.getInstance();
+                String cookie = cookieManager.getCookie(url);
+                String str = cookie;
+                if (str != null && !StringsKt.isBlank(str)) {
+                    Iterator it = StringsKt.split$default((CharSequence) cookie, new String[]{";"}, false, 0, 6, (Object) null).iterator();
+                    while (it.hasNext()) {
+                        String string = StringsKt.trim((CharSequence) StringsKt.substringBefore$default((String) it.next(), "=", (String) null, 2, (Object) null)).toString();
+                        if (string.length() > 0) {
+                            cookieManager.setCookie(url, string + "=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/");
+                        }
+                    }
+                }
+                cookieManager.flush();
+            }
+        } catch (Throwable unused) {
+        }
+    }
+
+    private final void rebuildPool() {
+        WebViewPoolManager pool = getPool();
+        FrameLayout frameLayout = this.webContainer;
+        FrameLayout frameLayout2 = null;
+        if (frameLayout == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("webContainer");
+            frameLayout = null;
+        }
+        pool.detachCurrent(frameLayout);
+        Iterator it = CollectionsKt.toList(pool.getRuntimes().keySet()).iterator();
+        while (it.hasNext()) {
+            WebView webViewWebViewOf = pool.webViewOf((String) it.next());
+            if (webViewWebViewOf != null) {
+                webViewWebViewOf.destroy();
+            }
+        }
+        FrameLayout frameLayout3 = this.webContainer;
+        if (frameLayout3 == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("webContainer");
+        } else {
+            frameLayout2 = frameLayout3;
+        }
+        frameLayout2.removeAllViews();
+        setPool(createPool());
+    }
+}

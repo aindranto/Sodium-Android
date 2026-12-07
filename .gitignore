@@ -1,0 +1,31 @@
+# Android
+*.iml
+.gradle/
+local.properties
+out/
+build/
+app/build/
+*.apk
+*.aab
+
+# Keystore — JANGAN PERNAH commit keystore / kata sandi.
+# Keystore penanda tangan APK asli 0.7.3 HILANG bersama repo; build baru
+# HARUS memakai keystore baru (pengguna lama wajib uninstall dulu).
+*.jks
+*.keystore
+keystore.properties
+
+# Gradle wrapper jar TIDAK di-ignore (disertakan agar ./gradlew langsung jalan).
+# IntelliJ / Android Studio
+.idea/
+*.iws
+*.ipr
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Recovery workdir (bukan bagian repo; ada di ~/workspace/sodium-apk-recovery/)
+/decompiled/
+/analysis/
+/tools/
