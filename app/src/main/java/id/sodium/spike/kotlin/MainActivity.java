@@ -99,7 +99,11 @@ public final class MainActivity extends ComponentActivity {
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             WebView.setWebContentsDebuggingEnabled(true);
         }
-        SharedPreferences sharedPreferences = getSharedPreferences("sodium_kotlin_spike", 0);
+        // FIX S2: pref kini terenkripsi (EncryptedSharedPreferences via
+        // SecurePrefs); migrasi isi plaintext lama dilakukan sekali di sini,
+        // sebelum SharedPreferences dibaca di mana pun.
+        SecurePrefs.migrateIfNeeded(this);
+        SharedPreferences sharedPreferences = SecurePrefs.get(this);
         Intrinsics.checkNotNullExpressionValue(sharedPreferences, "getSharedPreferences(...)");
         this.prefs = sharedPreferences;
         this.webContainer = new FrameLayout(this);

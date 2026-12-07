@@ -69,4 +69,9 @@ dependencies {
     implementation(libs.androidx.autofill)
     implementation(libs.androidx.graphics.path)
     implementation(libs.kotlinx.coroutines.android)
+    // FIX S2: EncryptedSharedPreferences (transitif: tink-android + gson,
+    // dideklarasi eksplisit agar classpath manual dan Gradle tetap sinkron).
+    implementation(libs.androidx.security.crypto)
+    implementation(libs.tink.android)
+    implementation(libs.gson)
 }

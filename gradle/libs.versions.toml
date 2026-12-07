@@ -24,6 +24,12 @@ startup-runtime = "1.1.1"
 autofill = "1.0.0"
 graphics-path = "1.0.1"
 coroutines = "1.8.1"
+# FIX S2 (2026-12-07): enkripsi SharedPreferences. Versi di-pin; artefak
+# diverifikasi SHA-1 (lihat tools/deps/deps-manifest.json). tink-android
+# + gson adalah dependensi runtime security-crypto (dari POM-nya).
+security-crypto = "1.1.0"
+tink-android = "1.8.0"
+gson = "2.8.9"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core-ktx" }
@@ -55,6 +61,9 @@ androidx-startup-runtime = { group = "androidx.startup", name = "startup-runtime
 androidx-autofill = { group = "androidx.autofill", name = "autofill", version.ref = "autofill" }
 androidx-graphics-path = { group = "androidx.graphics", name = "graphics-path", version.ref = "graphics-path" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "security-crypto" }
+tink-android = { group = "com.google.crypto.tink", name = "tink-android", version.ref = "tink-android" }
+gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

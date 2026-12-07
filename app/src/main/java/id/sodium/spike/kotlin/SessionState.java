@@ -15,7 +15,8 @@ import java.util.Map;
 import org.json.JSONObject;
 
 public final class SessionState {
-    public static final String PREFS_NAME = "sodium_kotlin_spike";
+    // FIX S2: PREFS_NAME (plaintext "sodium_kotlin_spike") dihapus — semua
+    // akses pref lewat SecurePrefs.get() (EncryptedSharedPreferences).
     private static final String KEY_SESSION_SCREEN = "session_screen";
     private static final String KEY_SESSION_URLS = "session_urls";
 
@@ -40,12 +41,12 @@ public final class SessionState {
     }
 
     public static void saveScreen(Context context, Screen screen) {
-        context.getSharedPreferences(PREFS_NAME, 0).edit().putString(KEY_SESSION_SCREEN, screenName(screen)).apply();
+        SecurePrefs.get(context).edit().putString(KEY_SESSION_SCREEN, screenName(screen)).apply();
     }
 
     /** Layar terakhir yang tersimpan; Main bila belum ada / tidak dikenal. */
     public static Screen restoreScreen(Context context) {
-        String name = context.getSharedPreferences(PREFS_NAME, 0).getString(KEY_SESSION_SCREEN, null);
+        String name = SecurePrefs.get(context).getString(KEY_SESSION_SCREEN, null);
         if ("Add".equals(name)) {
             return Screen.Add.INSTANCE;
         }
@@ -73,13 +74,13 @@ public final class SessionState {
             // (bila ada) tetap dipakai, bukan ditimpa sampah.
             return;
         }
-        context.getSharedPreferences(PREFS_NAME, 0).edit().putString(KEY_SESSION_URLS, obj.toString()).apply();
+        SecurePrefs.get(context).edit().putString(KEY_SESSION_URLS, obj.toString()).apply();
     }
 
     /** Muat URL terakhir tiap layanan; map kosong bila belum ada / rusak. */
     public static Map<String, String> loadSessionUrls(Context context) {
         Map<String, String> out = new LinkedHashMap<>();
-        String raw = context.getSharedPreferences(PREFS_NAME, 0).getString(KEY_SESSION_URLS, null);
+        String raw = SecurePrefs.get(context).getString(KEY_SESSION_URLS, null);
         if (raw == null) {
             return out;
         }
