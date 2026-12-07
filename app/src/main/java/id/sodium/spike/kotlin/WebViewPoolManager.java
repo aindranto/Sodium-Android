@@ -115,6 +115,31 @@ public final class WebViewPoolManager {
         }
     }
 
+    // FIX I2: jangan catat URL lengkap di log Diagnostics — hanya skema
+    // + host yang dicatat, path/query/fragment disamarkan supaya token
+    // sesi atau ID percakapan tidak bocor ke log yang bisa dibagikan
+    // pengguna saat melaporkan masalah. Skema non-hierarkis (tel:,
+    // mailto:) tidak punya host — dicatat skemanya saja.
+    private static String maskUrlForLog(String url) {
+        if (url == null) {
+            return "<kosong>";
+        }
+        try {
+            Uri parsed = Uri.parse(url);
+            String scheme = parsed.getScheme();
+            if (scheme == null) {
+                return "<disamarkan>";
+            }
+            String host = parsed.getHost();
+            if (host == null) {
+                return scheme + "://<disamarkan>";
+            }
+            return scheme + "://" + host;
+        } catch (Exception e) {
+            return "<disamarkan>";
+        }
+    }
+
     public final int aliveCount() {
         return this.webViews.size();
     }
@@ -198,7 +223,7 @@ public final class WebViewPoolManager {
             if (startUrl == null || !SessionState.sameHost(startUrl, serviceRuntime.getDef().getUrl())) {
                 startUrl = serviceRuntime.getDef().getUrl();
             }
-            log("pool", "show " + serviceRuntime.getDef().getName() + ": WebView BARU dibuat → memuat " + startUrl);
+            log("pool", "show " + serviceRuntime.getDef().getName() + ": WebView BARU dibuat → memuat " + maskUrlForLog(startUrl));
             webViewCreateWebView.loadUrl(startUrl);
         } else {
             log("pool", "show " + serviceRuntime.getDef().getName() + ": WebView lama ditampilkan lagi TANPA load ulang");
@@ -346,16 +371,16 @@ public final class WebViewPoolManager {
                 if (url != null && WebViewPoolManager.this.isInitialUrl(def, url)) {
                     ServiceRuntime serviceRuntime2 = rt;
                     serviceRuntime2.setInitialLoadCount(serviceRuntime2.getInitialLoadCount() + 1);
-                    WebViewPoolManager.this.log("load", def.getName() + ": onPageStarted URL awal ke-" + rt.getInitialLoadCount() + " (" + url + ")");
+                    WebViewPoolManager.this.log("load", def.getName() + ": onPageStarted URL awal ke-" + rt.getInitialLoadCount() + " (" + maskUrlForLog(url) + ")");
                 } else {
-                    WebViewPoolManager.this.log("load", def.getName() + ": onPageStarted (" + url + ")");
+                    WebViewPoolManager.this.log("load", def.getName() + ": onPageStarted (" + maskUrlForLog(url) + ")");
                 }
                 rt.setCurrentUrl(url);
             }
 
             @Override // android.webkit.WebViewClient
             public void onPageFinished(WebView view, String url) {
-                WebViewPoolManager.this.log("load", def.getName() + ": onPageFinished (" + url + ")");
+                WebViewPoolManager.this.log("load", def.getName() + ": onPageFinished (" + maskUrlForLog(url) + ")");
                 rt.setCurrentUrl(url);
             }
 
@@ -395,7 +420,7 @@ public final class WebViewPoolManager {
                     description = null;
                     numValueOf = null;
                 }
-                webViewPoolManager.log("error", name + ": " + ((Object) description) + " (" + numValueOf + ") pada " + request.getUrl());
+                webViewPoolManager.log("error", name + ": " + ((Object) description) + " (" + numValueOf + ") pada " + maskUrlForLog(request.getUrl().toString()));
             }
 
             @Override // android.webkit.WebViewClient
@@ -503,22 +528,22 @@ public final class WebViewPoolManager {
         }
         if (!lowerScheme.equals("http") && !lowerScheme.equals("https")) {
             if (openExternal(uri)) {
-                log("nav", def.getName() + ": skema " + lowerScheme + " dibuka di aplikasi sistem (" + uri + ")");
+                log("nav", def.getName() + ": skema " + lowerScheme + " dibuka di aplikasi sistem (" + maskUrlForLog(uri.toString()) + ")");
                 return true;
             }
-            log("nav", def.getName() + ": tidak ada aplikasi untuk skema " + lowerScheme + " (" + uri + ") — tautan tidak dibuka");
+            log("nav", def.getName() + ": tidak ada aplikasi untuk skema " + lowerScheme + " (" + maskUrlForLog(uri.toString()) + ") — tautan tidak dibuka");
             Toast.makeText(this.appContext, "Tidak ada aplikasi untuk membuka tautan ini", Toast.LENGTH_SHORT).show();
             return true;
         }
         if (ServiceOriginPolicy.isAllowedHost(def, uri.getHost())) {
             return false;
         }
-        log("nav", def.getName() + ": tautan luar dibuka di browser -> " + uri);
+        log("nav", def.getName() + ": tautan luar dibuka di browser -> " + maskUrlForLog(uri.toString()));
         Toast.makeText(this.appContext, "Tautan dibuka di browser", Toast.LENGTH_SHORT).show();
         if (openExternal(uri)) {
             return true;
         }
-        log("nav", def.getName() + ": browser sistem tidak tersedia — tautan tidak dibuka (" + uri + ")");
+        log("nav", def.getName() + ": browser sistem tidak tersedia — tautan tidak dibuka (" + maskUrlForLog(uri.toString()) + ")");
         Toast.makeText(this.appContext, "Browser sistem tidak tersedia", Toast.LENGTH_SHORT).show();
         return true;
     }
@@ -538,7 +563,7 @@ public final class WebViewPoolManager {
         } catch (ActivityNotFoundException e) {
             return false;
         } catch (SecurityException e) {
-            log("nav", "membuka tautan ditolak sistem (" + uri + "): " + e.getMessage());
+            log("nav", "membuka tautan ditolak sistem (" + maskUrlForLog(uri.toString()) + "): " + e.getMessage());
             return false;
         }
     }
