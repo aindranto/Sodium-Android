@@ -76,7 +76,16 @@ public final class ServiceOriginPolicy {
         if (host == null) {
             return new String[0];
         }
-        String serviceOrigin = "https://" + host;
+        String scheme = "https";
+        try {
+            String s = Uri.parse(def.getUrl()).getScheme();
+            if ("http".equals(s) || "https".equals(s)) {
+                scheme = s;
+            }
+        } catch (Exception e) {
+            // Pakai default https.
+        }
+        String serviceOrigin = scheme + "://" + host;
         switch (def.getId()) {
             case "gmail":
             case "youtube":

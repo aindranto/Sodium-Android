@@ -36,7 +36,9 @@ import androidx.compose.ui.Modifier;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.ProxyConfig;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import kotlin.Metadata;
@@ -770,8 +772,9 @@ public final class MainActivity extends ComponentActivity {
         if (webViewWebViewOf != null) {
             webViewWebViewOf.destroy();
         }
+        WipeResult wipeResult = null;
         if (wipeData) {
-            wipeOriginData(def.getUrl());
+            wipeResult = wipeOriginData(def);
         }
         ServiceIconStore.INSTANCE.delete(this, def.getIconImage());
         CollectionsKt.removeAll((List) ServiceCatalog.INSTANCE.getServices(), new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda10
@@ -791,7 +794,16 @@ public final class MainActivity extends ComponentActivity {
         }
         persistServices();
         rebuildPool();
-        getPool().log("layanan", "Layanan dihapus: " + def.getName() + (wipeData ? " + data login asal situsnya" : " (data login dipertahankan)"));
+        if (!wipeData) {
+            getPool().log("layanan", "Layanan dihapus: " + def.getName() + " (data login dipertahankan)");
+        } else if (wipeResult != null && wipeResult.complete) {
+            getPool().log("layanan", "Layanan dihapus: " + def.getName() + " + data login asal situsnya dihapus (" + wipeResult.detail + ")");
+        } else {
+            // FIX S8: log tidak lagi mengklaim sukses bila wipe tidak tuntas.
+            String detail = wipeResult == null ? "wipe tidak berjalan" : wipeResult.detail;
+            getPool().log("layanan", "Layanan dihapus: " + def.getName() + " + data login TIDAK sepenuhnya terhapus: " + detail);
+            showDataNotice("Data login " + def.getName() + " tidak sepenuhnya terhapus: " + detail);
+        }
     }
 
     static final boolean deleteService$lambda$26(ServiceDef serviceDef, ServiceDef it) {
@@ -799,31 +811,170 @@ public final class MainActivity extends ComponentActivity {
         return Intrinsics.areEqual(it.getId(), serviceDef.getId());
     }
 
-    private final void wipeOriginData(String url) {
-        try {
-            Uri uri = Uri.parse(url);
-            String host = uri.getHost();
-            if (host != null) {
-                String scheme = uri.getScheme();
-                if (scheme == null) {
-                    scheme = ProxyConfig.MATCH_HTTPS;
-                }
-                WebStorage.getInstance().deleteOrigin(scheme + "://" + host);
-                CookieManager cookieManager = CookieManager.getInstance();
-                String cookie = cookieManager.getCookie(url);
-                String str = cookie;
-                if (str != null && !StringsKt.isBlank(str)) {
-                    Iterator it = StringsKt.split$default((CharSequence) cookie, new String[]{";"}, false, 0, 6, (Object) null).iterator();
-                    while (it.hasNext()) {
-                        String string = StringsKt.trim((CharSequence) StringsKt.substringBefore$default((String) it.next(), "=", (String) null, 2, (Object) null)).toString();
-                        if (string.length() > 0) {
-                            cookieManager.setCookie(url, string + "=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/");
-                        }
-                    }
-                }
-                cookieManager.flush();
+    // FIX S8: hasil wipe dilaporkan jujur. Sebelumnya seluruh blok dibungkus
+    // catch (Throwable) {} kosong dan log selalu mengklaim data terhapus, padahal:
+    //   - cookie hanya di-expire dengan Path=/ (cookie Path=/app dsb. lolos),
+    //   - WebStorage.deleteOrigin hanya menghapus storage origin layanan
+    //     (bukan origin autentikasi seperti accounts.google.com),
+    //   - cache dan service worker tidak disentuh sama sekali,
+    //   - host == null (URL tidak valid) dilewati diam-diam sebagai "sukses".
+    // Sekarang wipe mengembalikan WipeResult: complete=false + rincian bila ada
+    // langkah yang gagal, dan host == null dilaporkan sebagai "tidak ada origin
+    // yang bisa dihapus" — BUKAN sukses. Checkbox wipe default ON
+    // (MainActivityKt.java:10017) TIDAK diubah.
+    //
+    // Batasan yang disadari (dicatat jujur di log, bukan diklaim beres):
+    //   - Service worker tidak bisa dihapus per-origin lewat API publik
+    //     Android; registrasinya mungkin tetap ada.
+    //   - IndexedDB tidak dihapus oleh WebStorage.deleteOrigin; tidak ada API
+    //     publik per-origin untuk itu. Cookie + Web Storage + cache yang
+    //     dibersihkan di sini adalah yang bisa dilakukan lewat API publik.
+    //   - clearCache(true) bersifat global (seluruh cache aplikasi), bukan
+    //     per-origin — layanan lain hanya kehilangan cache resource (bukan
+    //     login), dan itu dicatat di log.
+    private static final class WipeResult {
+        final boolean complete;
+        final String detail;
+
+        private WipeResult(boolean complete, String detail) {
+            this.complete = complete;
+            this.detail = detail;
+        }
+
+        static WipeResult ok(String detail) {
+            return new WipeResult(true, detail);
+        }
+
+        static WipeResult incomplete(String detail) {
+            return new WipeResult(false, detail);
+        }
+    }
+
+    private final WipeResult wipeOriginData(ServiceDef def) {
+        String host = ServiceOriginPolicy.hostOf(def.getUrl());
+        if (host == null) {
+            // URL tidak valid: tidak ada origin yang bisa dihapus. Ini BUKAN
+            // "sukses menghapus" — laporkan sebagai tidak tuntas.
+            return WipeResult.incomplete("URL layanan tidak valid — tidak ada origin yang bisa dihapus");
+        }
+        String[] origins = ServiceOriginPolicy.wipeOriginsFor(def);
+        StringBuilder problems = new StringBuilder();
+        StringBuilder done = new StringBuilder();
+        CookieManager cookieManager = CookieManager.getInstance();
+        for (int i = 0; i < origins.length; i++) {
+            String origin = origins[i];
+            try {
+                WebStorage.getInstance().deleteOrigin(origin);
+                done.append("storage ").append(origin).append("; ");
+            } catch (Throwable t) {
+                problems.append("storage ").append(origin).append(" gagal (").append(t.getClass().getSimpleName()).append("); ");
             }
-        } catch (Throwable unused) {
+            try {
+                // Origin pertama adalah origin layanan itu sendiri — pakai URL
+                // layanan lengkap supaya cookie dengan Path dalam (mis. /app)
+                // ikut terlihat oleh getCookie(); origin autentikasi pakai "/".
+                String cookieUrl = i == 0 ? def.getUrl() : origin + "/";
+                int expired = expireCookiesForOrigin(cookieManager, cookieUrl);
+                done.append(expired).append(" cookie di-expire di ").append(origin).append("; ");
+            } catch (Throwable t) {
+                problems.append("cookie ").append(origin).append(" gagal (").append(t.getClass().getSimpleName()).append("); ");
+            }
+        }
+        try {
+            cookieManager.flush();
+        } catch (Throwable t) {
+            problems.append("flush cookie gagal (").append(t.getClass().getSimpleName()).append("); ");
+        }
+        try {
+            if (clearAppCache()) {
+                done.append("cache aplikasi dibersihkan; ");
+            } else {
+                problems.append("cache tidak bisa dibersihkan (tidak ada WebView); ");
+            }
+        } catch (Throwable t) {
+            problems.append("cache gagal (").append(t.getClass().getSimpleName()).append("); ");
+        }
+        done.append("service worker tidak dapat dihapus per-origin lewat API publik");
+        if (problems.length() == 0) {
+            return WipeResult.ok(done.toString());
+        }
+        return WipeResult.incomplete(problems.toString() + " | yang berhasil: " + done.toString());
+    }
+
+    // Expire semua cookie yang terlihat untuk cookieUrl — bukan hanya Path=/:
+    // tiap nama cookie di-expire untuk tiap prefix path URL-nya, masing-masing
+    // dalam tiga varian domain (host-only, Domain=host, Domain=.host), karena
+    // cookie host-only tidak terhapus oleh varian Domain dan sebaliknya.
+    // Mengembalikan jumlah nama cookie yang di-expire. getCookie() hanya
+    // mengembalikan cookie yang cocok dengan URL ini — cookie dengan Path yang
+    // bukan prefix path URL ini tidak terlihat dan tidak bisa dihapus lewat API
+    // publik (dicatat sebagai batasan, bukan diklaim beres).
+    private static int expireCookiesForOrigin(CookieManager cookieManager, String cookieUrl) {
+        String header = cookieManager.getCookie(cookieUrl);
+        if (header == null || StringsKt.isBlank(header)) {
+            return 0;
+        }
+        Uri uri = Uri.parse(cookieUrl);
+        String host = uri.getHost();
+        LinkedHashSet<String> names = new LinkedHashSet<>();
+        for (String part : header.split(";")) {
+            String name = StringsKt.trim((CharSequence) StringsKt.substringBefore$default(part, "=", (String) null, 2, (Object) null)).toString();
+            if (name.length() > 0) {
+                names.add(name);
+            }
+        }
+        // Prefix path: "/a/b/c" -> "/", "/a", "/a/b", "/a/b/c".
+        ArrayList<String> paths = new ArrayList<>();
+        paths.add("/");
+        String path = uri.getPath();
+        if (path != null && path.length() > 1) {
+            String[] segments = path.split("/");
+            StringBuilder prefix = new StringBuilder();
+            for (String seg : segments) {
+                if (seg.length() == 0) {
+                    continue;
+                }
+                prefix.append("/").append(seg);
+                paths.add(prefix.toString());
+            }
+        }
+        String expiry = "Expires=Thu, 01 Jan 1970 00:00:00 GMT";
+        for (String name : names) {
+            for (String p : paths) {
+                cookieManager.setCookie(cookieUrl, name + "=; " + expiry + "; Path=" + p);
+                if (host != null) {
+                    cookieManager.setCookie(cookieUrl, name + "=; " + expiry + "; Domain=" + host + "; Path=" + p);
+                    cookieManager.setCookie(cookieUrl, name + "=; " + expiry + "; Domain=." + host + "; Path=" + p);
+                }
+            }
+        }
+        return names.size();
+    }
+
+    // Bersihkan cache HTTP aplikasi. Perlu instance WebView; pakai WebView hidup
+    // mana pun dari pool, atau buat sementara bila tidak ada yang hidup (mis.
+    // layanan yang dihapus adalah satu-satunya). Mengembalikan false bila tidak
+    // ada WebView yang bisa dipakai.
+    private final boolean clearAppCache() {
+        WebView webView = null;
+        for (String id : getPool().getRuntimes().keySet()) {
+            webView = getPool().webViewOf(id);
+            if (webView != null) {
+                break;
+            }
+        }
+        boolean temp = false;
+        if (webView == null) {
+            webView = new WebView(this);
+            temp = true;
+        }
+        try {
+            webView.clearCache(true);
+            return true;
+        } finally {
+            if (temp) {
+                webView.destroy();
+            }
         }
     }
 
