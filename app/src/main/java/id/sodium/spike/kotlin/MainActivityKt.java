@@ -2353,21 +2353,8 @@ public final class MainActivityKt {
             if (z2) {
                 composerStartRestartGroup.startReplaceGroup(-1336407002);
                 ComposerKt.sourceInformation(composerStartRestartGroup, "1294@55852L14,1295@55927L218");
-                Modifier.Companion companion = Modifier.Companion;
-                ComposerKt.sourceInformationMarkerStart(composerStartRestartGroup, -735844815, "CC(remember):MainActivity.kt#9igjgp");
-                boolean z3 = (i3 & 896) == 256;
-                Object objRememberedValue = composerStartRestartGroup.rememberedValue();
-                if (z3 || objRememberedValue == Composer.Companion.getEmpty()) {
-                    objRememberedValue = new Function0() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda103
-                        @Override // kotlin.jvm.functions.Function0
-                        public final Object invoke() {
-                            return MainActivityKt.ServiceLoadBar$lambda$136$lambda$135(function0);
-                        }
-                    };
-                    composerStartRestartGroup.updateRememberedValue(objRememberedValue);
-                }
-                ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
-                Modifier modifierM264clickableoSLSa3U$default = ClickableKt.clickableoSLSa3U$default(companion, false, null, null, null, (Function0) objRememberedValue, 15, null);
+                // FIX T3: bilah 3dp kini hanya indikator (tidak lagi bisa diketuk).
+                // Kontrol retry dipindah ke tombol "Coba lagi" 48dp di bawah bilah.
                 ComposerKt.sourceInformationMarkerStart(composerStartRestartGroup, -735842211, "CC(remember):MainActivity.kt#9igjgp");
                 boolean z4 = (i3 & 112) == 32;
                 Object objRememberedValue2 = composerStartRestartGroup.rememberedValue();
@@ -2381,7 +2368,7 @@ public final class MainActivityKt {
                     composerStartRestartGroup.updateRememberedValue(objRememberedValue2);
                 }
                 ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
-                companionSemantics = SemanticsModifierKt.semantics(modifierM264clickableoSLSa3U$default, true, (Function1) objRememberedValue2);
+                companionSemantics = SemanticsModifierKt.semantics(Modifier.Companion, true, (Function1) objRememberedValue2);
                 composerStartRestartGroup.endReplaceGroup();
             } else {
                 composerStartRestartGroup.startReplaceGroup(-1336037265);
@@ -2457,6 +2444,16 @@ public final class MainActivityKt {
             ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
             ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
             ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
+            // FIX T3: tombol retry berukuran normal (48dp, selebar layar) saat gagal muat.
+            // onClick memakai function0 yang sama dengan reload bilah sebelumnya.
+            if (z2) {
+                ButtonKt.TextButton(function0, SizeKt.height3ABfNKs(SizeKt.fillMaxWidth$default(Modifier.Companion, 0.0f, 1, null), Dp.constructorimpl(48.0f)), false, null, null, null, null, null, null, (Function3) ComposableLambdaKt.rememberComposableLambda(-1357924680, true, new Function3() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambdaRetry
+                    @Override // kotlin.jvm.functions.Function3
+                    public final Object invoke(Object obj, Object obj2, Object obj3) {
+                        return MainActivityKt.ServiceLoadBar$lambda$retryContent((RowScope) obj, (Composer) obj2, ((Integer) obj3).intValue());
+                    }
+                }, composerStartRestartGroup, 54), composerStartRestartGroup, 805306416, 508);
+            }
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventEnd();
             }
@@ -2479,8 +2476,27 @@ public final class MainActivityKt {
 
     static final Unit ServiceLoadBar$lambda$138$lambda$137(String str, SemanticsPropertyReceiver semantics) {
         Intrinsics.checkNotNullParameter(semantics, "$this$semantics");
-        SemanticsPropertiesKt.setContentDescription(semantics, "Layanan gagal dimuat: " + str + ". Ketuk untuk memuat ulang.");
-        SemanticsPropertiesKt.setRolekuIjeqM(semantics, Role.Companion.getButtono7Vup1c());
+        // FIX T3: bilah hanya indikator — tanpa peran Button, tanpa ajakan ketuk.
+        SemanticsPropertiesKt.setContentDescription(semantics, "Layanan gagal dimuat: " + str + ".");
+        return Unit.INSTANCE;
+    }
+
+    // FIX T3: isi tombol "Coba lagi" — pola sama dengan lambda konten TextButton
+    // lain di file ini (mis. "Muat Ulang" di ComposableSingletons$MainActivityKt).
+    static final Unit ServiceLoadBar$lambda$retryContent(RowScope rowScope, Composer composer, int i) {
+        Intrinsics.checkNotNullParameter(rowScope, "$this$TextButton");
+        ComposerKt.sourceInformation(composer, "C:MainActivity.kt#w2tru3");
+        if (composer.shouldExecute((i & 17) != 16, i & 1)) {
+            if (ComposerKt.isTraceInProgress()) {
+                ComposerKt.traceEventStart(-1357924680, i, -1, "id.sodium.spike.kotlin.MainActivityKt.ServiceLoadBar.retryContent (MainActivity.kt:1290)");
+            }
+            TextKt.TextNvy7gAk("Coba lagi", SizeKt.fillMaxWidth$default(Modifier.Companion, 0.0f, 1, null), 0L, null, 0L, null, null, null, 0L, null, null, 0L, 0, false, 0, 0, null, null, composer, 54, 0, 262140);
+            if (ComposerKt.isTraceInProgress()) {
+                ComposerKt.traceEventEnd();
+            }
+        } else {
+            composer.skipToGroupEnd();
+        }
         return Unit.INSTANCE;
     }
 
