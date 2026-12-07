@@ -358,6 +358,15 @@ public final class WebViewPoolManager {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
+        // FIX I3: matikan akses file lokal — halaman web layanan tidak
+        // pernah butuh membaca file://, dan file:// yang dimuat dari
+        // halaman web bisa membaca file lain di perangkat. Akses konten
+        // (content://) dan mixed content dibiarkan default supaya
+        // pemilih file/upload dari layanan tetap jalan dan halaman
+        // layanan tidak rusak.
+        settings.setAllowFileAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setLoadWithOverviewMode(def.getDesktopUa());
         settings.setUseWideViewPort(def.getDesktopUa());
         if (def.getDesktopUa()) {
