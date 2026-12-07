@@ -32,67 +32,150 @@ public final class ServiceStore {
     private ServiceStore() {
     }
 
-    /* JADX WARN: Multi-variable type inference failed */
-    /* JADX WARN: Type inference failed for: r11v13 */
-    /* JADX WARN: Type inference failed for: r11v7, types: [java.lang.CharSequence] */
-    /* JADX WARN: Type inference failed for: r11v8 */
-    /* JADX WARN: Type inference failed for: r23v0 */
-    public final List<ServiceDef> load(SharedPreferences prefs) {
-        List<ServiceDef> list;
-        String str = "";
-        Intrinsics.checkNotNullParameter(prefs, "prefs");
-        List<ServiceDef> list2 = null;
-        String string = prefs.getString(KEY_SERVICES, null);
-        if (string == null) {
-            return null;
+    // FIX K1: kunci cadangan — salinan JSON terakhir yang masih valid.
+    // Ditulis oleh save() SEBELUM menimpa KEY_SERVICES, dalam satu edit
+    // yang sama; dibaca oleh load() bila data utama rusak.
+    private static final String KEY_SERVICES_BACKUP = "user_services_v1_backup";
+
+    /** Hasil load() yang membedakan tiga keadaan — FIX K1.
+     * Dulu load() mengembalikan null untuk "belum ada data" MAUPUN "data
+     * rusak", sehingga onCreate menimpa data rusak dengan default. */
+    public static final class LoadResult {
+        public enum Status {
+            /** Data terbaca (penuh, atau parsial — lihat skippedEntries). */
+            OK,
+            /** Key belum ada: instalasi baru, belum pernah menyimpan. */
+            NO_DATA,
+            /** Key ada tapi tidak bisa dipakai, dan tidak ada cadangan valid. */
+            CORRUPT
         }
+
+        public final Status status;
+        /** Daftar layanan; tidak pernah null (kosong bila CORRUPT/NO_DATA). */
+        public final List<ServiceDef> services;
+        /** Jumlah entri rusak yang dilewati saat parse parsial. */
+        public final int skippedEntries;
+        /** True bila services berasal dari cadangan, bukan data utama. */
+        public final boolean restoredFromBackup;
+
+        private LoadResult(Status status, List<ServiceDef> services, int skippedEntries, boolean restoredFromBackup) {
+            this.status = status;
+            this.services = services;
+            this.skippedEntries = skippedEntries;
+            this.restoredFromBackup = restoredFromBackup;
+        }
+
+        static LoadResult ok(List<ServiceDef> services, int skippedEntries, boolean restoredFromBackup) {
+            return new LoadResult(Status.OK, services, skippedEntries, restoredFromBackup);
+        }
+
+        static LoadResult noData() {
+            return new LoadResult(Status.NO_DATA, CollectionsKt.emptyList(), 0, false);
+        }
+
+        static LoadResult corrupt() {
+            return new LoadResult(Status.CORRUPT, CollectionsKt.emptyList(), 0, false);
+        }
+    }
+
+    /** Hasil parse satu string JSON: daftar + jumlah entri yang dilewati. */
+    private static final class ParseOutcome {
+        final boolean ok;
+        final List<ServiceDef> services;
+        final int skipped;
+
+        ParseOutcome(boolean ok, List<ServiceDef> services, int skipped) {
+            this.ok = ok;
+            this.services = services;
+            this.skipped = skipped;
+        }
+    }
+
+    public final LoadResult load(SharedPreferences prefs) {
+        Intrinsics.checkNotNullParameter(prefs, "prefs");
+        String raw = prefs.getString(KEY_SERVICES, null);
+        if (raw == null) {
+            return LoadResult.noData();
+        }
+        ParseOutcome main = parseServices(raw);
+        if (main.ok && (!main.services.isEmpty() || main.skipped == 0)) {
+            // Data utama bisa dipakai: penuh, atau parsial (entri rusak
+            // dilewati, yang valid dipertahankan). "[]" yang sah — pengguna
+            // yang menghapus semua layanan — juga lolos di sini.
+            return LoadResult.ok(main.services, main.skipped, false);
+        }
+        // Data utama rusak (bukan array JSON, atau semua entrinya rusak):
+        // coba cadangan terakhir yang valid. Byte utama TIDAK disentuh —
+        // pemulihan tidak pernah menimpa prefs di sini.
+        String backupRaw = prefs.getString(KEY_SERVICES_BACKUP, null);
+        if (backupRaw != null) {
+            ParseOutcome backup = parseServices(backupRaw);
+            if (backup.ok && !backup.services.isEmpty()) {
+                return LoadResult.ok(backup.services, 0, true);
+            }
+        }
+        return LoadResult.corrupt();
+    }
+
+    // FIX K1: parse per-entri — satu entri rusak tidak lagi menggugurkan
+    // seluruh daftar. Dulu getString("id"/"name"/"url") yang melempar di
+    // luar try/catch dalam membuat load() mengembalikan null.
+    // Ambiguitas JADX di kode lama ("Multi-variable type inference
+    // failed", struktur list/list2 yang mengembalikan null) tidak bisa
+    // dipulihkan ke niat Kotlin aslinya; yang dipertahankan adalah
+    // perilaku yang bisa dibuktikan dari file ini: field wajib id/name/url
+    // harus ada, field lain toleran via opt*.
+    private static ParseOutcome parseServices(String raw) {
+        ArrayList<ServiceDef> services = new ArrayList<>();
+        int skipped = 0;
         try {
-            JSONArray jSONArray = new JSONArray(string);
-            boolean z = false;
-            IntRange intRangeUntil = RangesKt.until(0, jSONArray.length());
-            ArrayList arrayList = new ArrayList(CollectionsKt.collectionSizeOrDefault(intRangeUntil, 10));
-            for (Iterator<Integer> it = intRangeUntil.iterator(); it.hasNext(); it = it) {
-                JSONObject jSONObject = jSONArray.getJSONObject(((IntIterator) it).nextInt());
-                String string2 = jSONObject.getString("id");
-                Intrinsics.checkNotNullExpressionValue(string2, "getString(...)");
-                String string3 = jSONObject.getString(HintConstants.AUTOFILL_HINT_NAME);
-                Intrinsics.checkNotNullExpressionValue(string3, "getString(...)");
-                String strOptString = jSONObject.optString("shortName", jSONObject.getString(HintConstants.AUTOFILL_HINT_NAME));
-                Intrinsics.checkNotNullExpressionValue(strOptString, "optString(...)");
-                String strOptString2 = jSONObject.optString("accountLabel", "Utama");
-                Intrinsics.checkNotNullExpressionValue(strOptString2, "optString(...)");
-                String string4 = jSONObject.getString("url");
-                Intrinsics.checkNotNullExpressionValue(string4, "getString(...)");
-                boolean zOptBoolean = jSONObject.optBoolean("desktopUa", z);
-                list = list2;
+            JSONArray array = new JSONArray(raw);
+            for (int i = 0; i < array.length(); i++) {
                 try {
-                    String strOptString3 = jSONObject.optString("monogram", "?");
-                    Intrinsics.checkNotNullExpressionValue(strOptString3, "optString(...)");
-                    ArrayList arrayList2 = arrayList;
-                    long jOptLong = jSONObject.optLong("tileColor", 4292666866L);
-                    String strOptString4 = jSONObject.optString("iconMode", IconModes.LETTERS);
-                    Intrinsics.checkNotNullExpressionValue(strOptString4, "optString(...)");
-                    String strOptString5 = jSONObject.optString("iconText", str);
-                    Intrinsics.checkNotNullExpressionValue(strOptString5, "optString(...)");
-                    // RECOVERY-FIX: jadx gagal menentukan tipe ("?? OptString") dan
-                    // mengisi "OptString = list" (List) — maksud aslinya: string kosong -> null.
-                    String iconImageOpt = jSONObject.optString("iconImage", str);
-                    if (iconImageOpt.length() == 0) {
-                        iconImageOpt = null;
+                    JSONObject obj = array.getJSONObject(i);
+                    String id = obj.getString("id");
+                    Intrinsics.checkNotNullExpressionValue(id, "getString(...)");
+                    String name = obj.getString(HintConstants.AUTOFILL_HINT_NAME);
+                    Intrinsics.checkNotNullExpressionValue(name, "getString(...)");
+                    String shortName = obj.optString("shortName", name);
+                    Intrinsics.checkNotNullExpressionValue(shortName, "optString(...)");
+                    String accountLabel = obj.optString("accountLabel", "Utama");
+                    Intrinsics.checkNotNullExpressionValue(accountLabel, "optString(...)");
+                    String url = obj.getString("url");
+                    Intrinsics.checkNotNullExpressionValue(url, "getString(...)");
+                    boolean desktopUa = obj.optBoolean("desktopUa", false);
+                    String monogram = obj.optString("monogram", "?");
+                    Intrinsics.checkNotNullExpressionValue(monogram, "optString(...)");
+                    long tileColor = obj.optLong("tileColor", 4292666866L);
+                    String iconMode = obj.optString("iconMode", IconModes.LETTERS);
+                    Intrinsics.checkNotNullExpressionValue(iconMode, "optString(...)");
+                    String iconText = obj.optString("iconText", "");
+                    Intrinsics.checkNotNullExpressionValue(iconText, "optString(...)");
+                    String iconImage = obj.optString("iconImage", "");
+                    if (iconImage.length() == 0) {
+                        iconImage = null;
                     }
-                    ServiceDef serviceDef = new ServiceDef(string2, string3, strOptString, strOptString2, string4, zOptBoolean, strOptString3, jOptLong, strOptString4, strOptString5, iconImageOpt, jSONObject.optLong("iconColor", 4280097558L), RangesKt.coerceIn(jSONObject.optInt("iconHue", 0), 0, 359), jSONObject.optBoolean("enabled", true));
-                    arrayList = arrayList2;
-                    arrayList.add(serviceDef);
-                    list2 = list;
-                    z = false;
+                    services.add(new ServiceDef(id, name, shortName, accountLabel, url, desktopUa, monogram, tileColor, iconMode, iconText, iconImage, obj.optLong("iconColor", 4280097558L), RangesKt.coerceIn(obj.optInt("iconHue", 0), 0, 359), obj.optBoolean("enabled", true)));
                 } catch (Throwable unused) {
-                    return list;
+                    // Satu entri rusak: lewati saja, jangan gugurkan daftar.
+                    skipped++;
                 }
             }
-            list = list2;
-            return arrayList;
+            return new ParseOutcome(true, services, skipped);
         } catch (Throwable unused2) {
-            return list2;
+            // Bukan array JSON sama sekali (string terpotong, dsb).
+            return new ParseOutcome(false, services, skipped);
+        }
+    }
+
+    /** True bila string masih berupa array JSON (dipakai save() untuk
+     * memutuskan apakah isi lama layak dicadangkan). */
+    private static boolean isValidServicesJson(String raw) {
+        try {
+            new JSONArray(raw);
+            return true;
+        } catch (Throwable unused) {
+            return false;
         }
     }
 
@@ -108,7 +191,20 @@ public final class ServiceStore {
             }
             jSONArray.put(jSONObjectPut.put("iconImage", iconImage).put("iconColor", serviceDef.getIconColor()).put("iconHue", RangesKt.coerceIn(serviceDef.getIconHue(), 0, 359)).put("enabled", serviceDef.getEnabled()));
         }
-        prefs.edit().putString(KEY_SERVICES, jSONArray.toString()).apply();
+        String newRaw = jSONArray.toString();
+        // FIX K1: cadangkan isi lama yang masih valid SEBELUM menimpa,
+        // dalam SATU edit yang sama dengan tulis utama — apply() menulis
+        // ulang file XML prefs secara atomik (tulis + rename), jadi tidak
+        // ada jendela di mana cadangan sudah baru tapi data utama masih
+        // lama, atau sebaliknya. Isi lama yang sudah rusak total tidak
+        // dicadangkan, supaya tidak menimpa cadangan bagus dengan sampah.
+        SharedPreferences.Editor editor = prefs.edit();
+        String oldRaw = prefs.getString(KEY_SERVICES, null);
+        if (oldRaw != null && isValidServicesJson(oldRaw)) {
+            editor.putString(KEY_SERVICES_BACKUP, oldRaw);
+        }
+        editor.putString(KEY_SERVICES, newRaw);
+        editor.apply();
     }
 
     public final List<ServiceDef> legacyDefaults() {

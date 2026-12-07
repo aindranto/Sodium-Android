@@ -13,6 +13,7 @@ import android.webkit.CookieManager;
 import android.webkit.WebStorage;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import androidx.activity.ComponentActivity;
 import androidx.activity.compose.ComponentActivityKt;
 import androidx.compose.foundation.DarkThemeKt;
@@ -153,10 +154,12 @@ public final class MainActivity extends ComponentActivity {
             Intrinsics.throwUninitializedPropertyAccessException("prefs");
             sharedPreferences9 = null;
         }
-        List<ServiceDef> listLoad = serviceStore.load(sharedPreferences9);
-        if (listLoad != null) {
-            ServiceCatalog.INSTANCE.replaceAll(listLoad);
-        } else {
+        // FIX K1: load() kini membedakan "belum ada data" (NO_DATA) dari
+        // "data rusak" (CORRUPT) — keduanya dulu sama-sama null, sehingga
+        // data rusak disangka instalasi baru lalu ditimpa default.
+        ServiceStore.LoadResult loadResult = serviceStore.load(sharedPreferences9);
+        String dataNotice = null;
+        if (loadResult.status == ServiceStore.LoadResult.Status.NO_DATA) {
             SharedPreferences sharedPreferences10 = this.prefs;
             if (sharedPreferences10 == null) {
                 Intrinsics.throwUninitializedPropertyAccessException("prefs");
@@ -185,8 +188,25 @@ public final class MainActivity extends ComponentActivity {
                 // Gagal menyimpan hasil migrasi layanan bawaan; layanan tetap aktif di memori.
             }
             this.migratedFromLegacy = z;
+        } else if (loadResult.status == ServiceStore.LoadResult.Status.OK) {
+            ServiceCatalog.INSTANCE.replaceAll(loadResult.services);
+            if (loadResult.restoredFromBackup) {
+                dataNotice = "Data layanan utama rusak — dipulihkan dari cadangan (" + loadResult.services.size() + " layanan).";
+            } else if (loadResult.skippedEntries > 0) {
+                dataNotice = loadResult.skippedEntries + " layanan rusak dilewati; " + loadResult.services.size() + " layanan yang masih valid tetap dipakai.";
+            }
+        } else {
+            // FIX K1 (CORRUPT): jangan pernah menimpa prefs saat data rusak.
+            // Byte lama dibiarkan apa adanya agar masih bisa dipulihkan;
+            // katalog dikosongkan HANYA di memori (tampil layar kosong).
+            ServiceCatalog.INSTANCE.replaceAll(CollectionsKt.emptyList());
+            dataNotice = "Data layanan rusak dan tidak ada cadangan yang valid — daftar dikosongkan sementara, data tersimpan tidak dihapus.";
         }
         setPool(createPool());
+        if (dataNotice != null) {
+            getPool().log("layanan", dataNotice);
+            showDataNotice(dataNotice);
+        }
         if (this.migratedFromLegacy) {
             getPool().log("migrasi", "Layanan bawaan 0.2.0 dikonversi menjadi data pengguna (id sama persis, sesi di storage WebView yang sama — login dipertahankan).");
         }
@@ -643,6 +663,15 @@ public final class MainActivity extends ComponentActivity {
         } catch (JSONException e) {
             // Gagal menyimpan daftar layanan (serialisasi JSON gagal — praktis tidak terjadi untuk field string sederhana); layanan tetap aktif di memori.
         }
+    }
+
+    // FIX K1: pesan yang terlihat pengguna saat data layanan bermasalah.
+    // Toast dipilih supaya tidak menyentuh MainActivityKt (13.866 baris
+    // hasil decompile) — banner Compose di sana di luar scope minimal fix
+    // K1. Pesan muncul lagi di tiap start selama data masih rusak, dan
+    // rincian lengkap tercatat di log pool (terlihat di layar Diagnostik).
+    private final void showDataNotice(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
     private final void recordServiceOpened(String id2) {
