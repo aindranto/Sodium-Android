@@ -251,7 +251,22 @@ public final class FaviconFetcher {
                     int i = StringsKt.contains$default((CharSequence) str3, (CharSequence) "apple-touch-icon", false, 2, (Object) null) ? 10000 : 0;
                     MatchResult matchResultFind$default = Regex.find$default(new Regex("(\\d+)x(\\d+)"), str2, 0, 2, null);
                     if (matchResultFind$default != null) {
-                        i += Integer.parseInt(matchResultFind$default.getGroupValues().get(1)) * Integer.parseInt(matchResultFind$default.getGroupValues().get(2));
+                        // FIX I7: hitung luas dengan long lalu clamp — w*h
+                        // dalam int bisa overflow (mis. 100000x100000 =
+                        // 10.000.000.000 > Integer.MAX_VALUE) sehingga skor
+                        // jadi negatif dan favicon besar malah kalah dari
+                        // yang kecil. Batas 2.147.000.000 + bonus maks
+                        // 10.100 tetap di bawah Integer.MAX_VALUE. Angka
+                        // yang terlalu besar untuk parseInt diabaikan
+                        // (luas 0) supaya halaman jahat tidak bisa
+                        // menjatuhkan perhitungan skor.
+                        long area = 0L;
+                        try {
+                            area = ((long) Integer.parseInt(matchResultFind$default.getGroupValues().get(1))) * ((long) Integer.parseInt(matchResultFind$default.getGroupValues().get(2)));
+                        } catch (NumberFormatException e) {
+                            area = 0L;
+                        }
+                        i += (int) Math.min(area, 2147000000L);
                     }
                     String lowerCase3 = str.toLowerCase(Locale.ROOT);
                     Intrinsics.checkNotNullExpressionValue(lowerCase3, "toLowerCase(...)");
