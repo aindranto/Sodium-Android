@@ -158,7 +158,14 @@ public final class WebViewPoolManager {
         boolean z;
         Intrinsics.checkNotNullParameter(serviceId, "serviceId");
         Intrinsics.checkNotNullParameter(container, "container");
-        ServiceRuntime serviceRuntime = (ServiceRuntime) MapsKt.getValue(this.runtimes, serviceId);
+        // FIX R7: getValue melempar NoSuchElementException bila ID tidak ada
+        // (mis. ID basi saat katalog berubah di tengah recomposisi) — pakai
+        // get() + null-check supaya gagal-aman, bukan crash.
+        ServiceRuntime serviceRuntime = (ServiceRuntime) this.runtimes.get(serviceId);
+        if (serviceRuntime == null) {
+            log("pool", "show dibatalkan: runtime tidak ditemukan untuk " + serviceId);
+            return false;
+        }
         detachCurrent(container);
         WebView webViewCreateWebView = this.webViews.get(serviceId);
         if (webViewCreateWebView == null) {
@@ -202,7 +209,10 @@ public final class WebViewPoolManager {
         }
         if (webView.getParent() == container) {
             container.removeView(webView);
-            log("pool", "hide " + ((ServiceRuntime) MapsKt.getValue(this.runtimes, str)).getDef().getName() + ": dilepas dari layar, tetap hidup (tidak di-destroy)");
+            ServiceRuntime runtime = (ServiceRuntime) this.runtimes.get(str);
+            if (runtime != null) {
+                log("pool", "hide " + runtime.getDef().getName() + ": dilepas dari layar, tetap hidup (tidak di-destroy)");
+            }
         }
         this.currentServiceId = null;
     }
@@ -249,9 +259,12 @@ public final class WebViewPoolManager {
             viewGroup.removeView(webViewRemove);
         }
         webViewRemove.destroy();
-        ServiceRuntime serviceRuntime = (ServiceRuntime) MapsKt.getValue(this.runtimes, serviceId);
-        serviceRuntime.setState(AliveState.EVICTED);
-        log("evict", serviceRuntime.getDef().getName() + " di-destroy (" + reason + "). Storage/sesi TIDAK dihapus.");
+        // FIX R7: lihat show() — runtime bisa sudah tidak ada.
+        ServiceRuntime serviceRuntime = (ServiceRuntime) this.runtimes.get(serviceId);
+        if (serviceRuntime != null) {
+            serviceRuntime.setState(AliveState.EVICTED);
+            log("evict", serviceRuntime.getDef().getName() + " di-destroy (" + reason + "). Storage/sesi TIDAK dihapus.");
+        }
     }
 
     // FIX R4: hapus layanan dari pool sepenuhnya — cerminan evict() (hapus
@@ -505,14 +518,18 @@ public final class WebViewPoolManager {
     public final void plantMarker(final String serviceId) {
         Intrinsics.checkNotNullParameter(serviceId, "serviceId");
         WebView webView = this.webViews.get(serviceId);
+        // FIX R7: nama diambil null-aman — getValue di sini melempar bila
+        // runtime sudah tidak ada (mis. layanan baru dihapus).
+        ServiceRuntime runtime = (ServiceRuntime) this.runtimes.get(serviceId);
+        String name = runtime != null ? runtime.getDef().getName() : serviceId;
         if (webView == null) {
-            log("marker", ((ServiceRuntime) MapsKt.getValue(this.runtimes, serviceId)).getDef().getName() + ": tidak ada WebView hidup");
+            log("marker", name + ": tidak ada WebView hidup");
         } else {
             webView.evaluateJavascript("(function(){window.__sodiumMarker='MK-'+Date.now();window.__sodiumSetAt=new Date().toISOString();return window.__sodiumMarker;})()", new ValueCallback() { // from class: id.sodium.spike.kotlin.WebViewPoolManager$$ExternalSyntheticLambda0
                 @Override // android.webkit.ValueCallback
                 public final void onReceiveValue(Object obj) {
                     WebViewPoolManager webViewPoolManager = WebViewPoolManager.this;
-                    webViewPoolManager.log("marker", ((ServiceRuntime) MapsKt.getValue(webViewPoolManager.runtimes, serviceId)).getDef().getName() + ": penanda ditanam → " + ((String) obj));
+                    webViewPoolManager.log("marker", name + ": penanda ditanam → " + ((String) obj));
                 }
             });
         }
@@ -521,14 +538,17 @@ public final class WebViewPoolManager {
     public final void checkMarker(final String serviceId) {
         Intrinsics.checkNotNullParameter(serviceId, "serviceId");
         WebView webView = this.webViews.get(serviceId);
+        // FIX R7: sama seperti plantMarker — nama null-aman.
+        ServiceRuntime runtime = (ServiceRuntime) this.runtimes.get(serviceId);
+        String name = runtime != null ? runtime.getDef().getName() : serviceId;
         if (webView == null) {
-            log("marker", ((ServiceRuntime) MapsKt.getValue(this.runtimes, serviceId)).getDef().getName() + ": tidak ada WebView hidup");
+            log("marker", name + ": tidak ada WebView hidup");
         } else {
             webView.evaluateJavascript("(function(){return JSON.stringify({marker:window.__sodiumMarker||null,setAt:window.__sodiumSetAt||null,title:document.title,url:location.href,scrollY:Math.round(window.scrollY)});})()", new ValueCallback() { // from class: id.sodium.spike.kotlin.WebViewPoolManager$$ExternalSyntheticLambda1
                 @Override // android.webkit.ValueCallback
                 public final void onReceiveValue(Object obj) {
                     WebViewPoolManager webViewPoolManager = WebViewPoolManager.this;
-                    webViewPoolManager.log("marker", ((ServiceRuntime) MapsKt.getValue(webViewPoolManager.runtimes, serviceId)).getDef().getName() + ": cek penanda → " + ((String) obj));
+                    webViewPoolManager.log("marker", name + ": cek penanda → " + ((String) obj));
                 }
             });
         }
