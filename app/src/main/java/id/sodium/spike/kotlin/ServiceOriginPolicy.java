@@ -115,8 +115,8 @@ public final class ServiceOriginPolicy {
             }
             return false;
         }
-        // Layanan kustom (uji-a, uji-b, buatan pengguna): hanya host layanan
-        // persis atau subdomainnya — tanpa tebakan registrable domain.
+        // Layanan kustom (buatan pengguna): hanya host layanan persis atau
+        // subdomainnya — tanpa tebakan registrable domain.
         String serviceHost = hostOf(def.getUrl());
         if (serviceHost == null) {
             // URL layanan rusak — tidak ada yang bisa dijaga; biarkan WebView

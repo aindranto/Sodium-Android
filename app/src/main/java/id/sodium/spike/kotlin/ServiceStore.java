@@ -59,47 +59,57 @@ public final class ServiceStore {
         public final int skippedEntries;
         /** Jumlah entri yang ID-nya bentrok dan diberi ID baru (FIX S3). */
         public final int renamedEntries;
+        /** Jumlah Halaman Uji (uji-a/uji-b) yang dibuang saat load (FIX R8). */
+        public final int removedTestPages;
         /** True bila services berasal dari cadangan, bukan data utama. */
         public final boolean restoredFromBackup;
 
-        private LoadResult(Status status, List<ServiceDef> services, int skippedEntries, int renamedEntries, boolean restoredFromBackup) {
+        private LoadResult(Status status, List<ServiceDef> services, int skippedEntries, int renamedEntries, boolean restoredFromBackup, int removedTestPages) {
             this.status = status;
             this.services = services;
             this.skippedEntries = skippedEntries;
             this.renamedEntries = renamedEntries;
             this.restoredFromBackup = restoredFromBackup;
+            this.removedTestPages = removedTestPages;
         }
 
         static LoadResult ok(List<ServiceDef> services, int skippedEntries, boolean restoredFromBackup) {
-            return new LoadResult(Status.OK, services, skippedEntries, 0, restoredFromBackup);
+            return new LoadResult(Status.OK, services, skippedEntries, 0, restoredFromBackup, 0);
         }
 
         static LoadResult ok(List<ServiceDef> services, int skippedEntries, boolean restoredFromBackup, int renamedEntries) {
-            return new LoadResult(Status.OK, services, skippedEntries, renamedEntries, restoredFromBackup);
+            return new LoadResult(Status.OK, services, skippedEntries, renamedEntries, restoredFromBackup, 0);
+        }
+
+        static LoadResult ok(List<ServiceDef> services, int skippedEntries, boolean restoredFromBackup, int renamedEntries, int removedTestPages) {
+            return new LoadResult(Status.OK, services, skippedEntries, renamedEntries, restoredFromBackup, removedTestPages);
         }
 
         static LoadResult noData() {
-            return new LoadResult(Status.NO_DATA, CollectionsKt.emptyList(), 0, 0, false);
+            return new LoadResult(Status.NO_DATA, CollectionsKt.emptyList(), 0, 0, false, 0);
         }
 
         static LoadResult corrupt() {
-            return new LoadResult(Status.CORRUPT, CollectionsKt.emptyList(), 0, 0, false);
+            return new LoadResult(Status.CORRUPT, CollectionsKt.emptyList(), 0, 0, false, 0);
         }
     }
 
     /** Hasil parse satu string JSON: daftar + jumlah entri yang dilewati
-     * + jumlah entri yang ID-nya bentrok dan diberi ID baru (FIX S3). */
+     * + jumlah entri yang ID-nya bentrok dan diberi ID baru (FIX S3)
+     * + jumlah Halaman Uji yang dibuang (FIX R8). */
     private static final class ParseOutcome {
         final boolean ok;
         final List<ServiceDef> services;
         final int skipped;
         final int renamed;
+        final int removedTestPages;
 
-        ParseOutcome(boolean ok, List<ServiceDef> services, int skipped, int renamed) {
+        ParseOutcome(boolean ok, List<ServiceDef> services, int skipped, int renamed, int removedTestPages) {
             this.ok = ok;
             this.services = services;
             this.skipped = skipped;
             this.renamed = renamed;
+            this.removedTestPages = removedTestPages;
         }
     }
 
@@ -114,7 +124,7 @@ public final class ServiceStore {
             // Data utama bisa dipakai: penuh, atau parsial (entri rusak
             // dilewati, yang valid dipertahankan). "[]" yang sah — pengguna
             // yang menghapus semua layanan — juga lolos di sini.
-            return LoadResult.ok(main.services, main.skipped, false, main.renamed);
+            return LoadResult.ok(main.services, main.skipped, false, main.renamed, main.removedTestPages);
         }
         // Data utama rusak (bukan array JSON, atau semua entrinya rusak):
         // coba cadangan terakhir yang valid. Byte utama TIDAK disentuh —
@@ -123,7 +133,7 @@ public final class ServiceStore {
         if (backupRaw != null) {
             ParseOutcome backup = parseServices(backupRaw);
             if (backup.ok && !backup.services.isEmpty()) {
-                return LoadResult.ok(backup.services, 0, true, backup.renamed);
+                return LoadResult.ok(backup.services, 0, true, backup.renamed, backup.removedTestPages);
             }
         }
         return LoadResult.corrupt();
@@ -142,6 +152,7 @@ public final class ServiceStore {
         Set<String> seenIds = new HashSet<>();
         int skipped = 0;
         int renamed = 0;
+        int removedTestPages = 0;
         try {
             JSONArray array = new JSONArray(raw);
             for (int i = 0; i < array.length(); i++) {
@@ -174,6 +185,13 @@ public final class ServiceStore {
                         iconImage = null;
                     }
                     ServiceDef def = new ServiceDef(id, name, shortName, accountLabel, url, desktopUa, monogram, tileColor, iconMode, iconText, iconImage, obj.optLong("iconColor", 4280097558L), RangesKt.coerceIn(obj.optInt("iconHue", 0), 0, 359), obj.optBoolean("enabled", true));
+                    // FIX R8: Halaman Uji A/B dihapus atas keputusan pengguna —
+                    // entri tersimpan dengan ID uji-a/uji-b dibuang saat load
+                    // (bukan data pengguna). Dihitung supaya pengguna tahu.
+                    if ("uji-a".equals(def.getId()) || "uji-b".equals(def.getId())) {
+                        removedTestPages++;
+                        continue;
+                    }
                     // FIX S3: tegakkan ID unik saat load. Restore berisi ID
                     // ganda tidak boleh masuk katalog apa adanya — duplikat
                     // kedua dan seterusnya diberi ID baru (sufiks -2, -3,
@@ -191,10 +209,10 @@ public final class ServiceStore {
                     skipped++;
                 }
             }
-            return new ParseOutcome(true, services, skipped, renamed);
+            return new ParseOutcome(true, services, skipped, renamed, removedTestPages);
         } catch (Throwable unused2) {
             // Bukan array JSON sama sekali (string terpotong, dsb).
-            return new ParseOutcome(false, services, skipped, renamed);
+            return new ParseOutcome(false, services, skipped, renamed, removedTestPages);
         }
     }
 
@@ -259,6 +277,8 @@ public final class ServiceStore {
     }
 
     public final List<ServiceDef> legacyDefaults() {
-        return CollectionsKt.listOf(new ServiceDef[]{new ServiceDef("whatsapp", "WhatsApp Web", "WhatsApp", "Utama", "https://web.whatsapp.com/", true, "W", 4291686107L, null, null, null, 0L, 0, false, 16128, null), new ServiceDef("uji-a", "Halaman Uji A", "Uji A", "example.org", "https://example.org/", false, "A", 4292666866L, null, null, null, 0L, 0, false, 16128, null), new ServiceDef("uji-b", "Halaman Uji B", "Uji B", "example.com", "https://example.com/", false, "B", 4294173647L, null, null, null, 0L, 0, false, 16128, null)});
+        // FIX R8: Halaman Uji A/B dihapus atas keputusan pengguna — fresh
+        // install/migrasi hanya mendapat WhatsApp Web.
+        return CollectionsKt.listOf(new ServiceDef[]{new ServiceDef("whatsapp", "WhatsApp Web", "WhatsApp", "Utama", "https://web.whatsapp.com/", true, "W", 4291686107L, null, null, null, 0L, 0, false, 16128, null)});
     }
 }

@@ -227,6 +227,12 @@ public final class MainActivity extends ComponentActivity {
                     dataNotice = dataNotice == null ? renameNotice : dataNotice + " " + renameNotice;
                 }
             }
+            // FIX R8: beri tahu bila Halaman Uji ikut dibuang saat load
+            // (dari data utama maupun cadangan).
+            if (loadResult.removedTestPages > 0) {
+                String testNotice = loadResult.removedTestPages + " Halaman Uji dihapus dari daftar.";
+                dataNotice = dataNotice == null ? testNotice : dataNotice + " " + testNotice;
+            }
         } else {
             // FIX K1 (CORRUPT): jangan pernah menimpa prefs saat data rusak.
             // Byte lama dibiarkan apa adanya agar masih bisa dipulihkan;
