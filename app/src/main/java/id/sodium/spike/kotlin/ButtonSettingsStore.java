@@ -40,7 +40,11 @@ public final class ButtonSettingsStore {
     public final ButtonSettings load(SharedPreferences prefs) {
         Intrinsics.checkNotNullParameter(prefs, "prefs");
         Integer numValueOf = Integer.valueOf(prefs.getInt("btn_size_dp", 48));
-        if (!CollectionsKt.listOf(new Integer[]{44, 48, 56}).contains(Integer.valueOf(numValueOf.intValue()))) {
+        // FIX S13: opsi 44dp dihapus — minimum 48dp (standar Material).
+        // Nilai 44 yang sudah tersimpan jatuh ke default 48 lewat fallback
+        // di bawah; menaikkan minimum lebih jujur daripada mempertahankan
+        // visual 44dp dengan area sentuh tak terlihat 48dp.
+        if (!CollectionsKt.listOf(new Integer[]{48, 56}).contains(Integer.valueOf(numValueOf.intValue()))) {
             numValueOf = null;
         }
         return new ButtonSettings(numValueOf != null ? numValueOf.intValue() : 48, prefs.getBoolean("btn_dim_enabled", true), RangesKt.coerceIn(prefs.getInt("btn_idle_opacity", 45), 25, 100), prefs.getBoolean("btn_half_hide", false), prefs.getBoolean("btn_double_tap", true), load$pos(prefs, "btn_pos_portrait", 0.72f), load$pos(prefs, "btn_pos_landscape", 0.55f));

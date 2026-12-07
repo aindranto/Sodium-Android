@@ -11100,7 +11100,7 @@ public final class MainActivityKt {
                 settingRowDataArr2[1] = new SettingRowData("Senyap", str3, notifications, jColor3, jColor4, "senyap diam bisu notifikasi notif badge mode tenang", (Function0) objRememberedValue2, null, null, null, 896, null);
                 settingSectionDataArr[1] = new SettingSectionData("Umum", CollectionsKt.listOf(settingRowDataArr2));
                 SettingRowData[] settingRowDataArr3 = new SettingRowData[5];
-                settingRowDataArr3[0] = new SettingRowData("Ukuran tombol", "Kecil 44 · Sedang 48 · Besar 56 dp", SettingsKt.getSettings(Icons.Filled.INSTANCE), ColorKt.Color(4292666866L), ColorKt.Color(4282210944L), "ukuran tombol kecil sedang besar dp", null, null, null, (Function2) ComposableLambdaKt.rememberComposableLambda(1928922549, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda8
+                settingRowDataArr3[0] = new SettingRowData("Ukuran tombol", "Sedang 48 · Besar 56 dp", SettingsKt.getSettings(Icons.Filled.INSTANCE), ColorKt.Color(4292666866L), ColorKt.Color(4282210944L), "ukuran tombol sedang besar dp", null, null, null, (Function2) ComposableLambdaKt.rememberComposableLambda(1928922549, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda8
                     @Override // kotlin.jvm.functions.Function2
                     public final Object invoke(Object obj, Object obj2) {
                         return MainActivityKt.SettingsScreen$lambda$562(function2, buttonSettings, (Composer) obj, ((Integer) obj2).intValue());
@@ -11400,7 +11400,7 @@ public final class MainActivityKt {
             settingRowDataArr6[1] = new SettingRowData("Senyap", str3, notifications2, jColor11, jColor12, "senyap diam bisu notifikasi notif badge mode tenang", (Function0) objRememberedValue2, null, null, null, 896, null);
             settingSectionDataArr2[1] = new SettingSectionData("Umum", CollectionsKt.listOf(settingRowDataArr6));
             SettingRowData[] settingRowDataArr7 = new SettingRowData[5];
-            settingRowDataArr7[0] = new SettingRowData("Ukuran tombol", "Kecil 44 · Sedang 48 · Besar 56 dp", SettingsKt.getSettings(Icons.Filled.INSTANCE), ColorKt.Color(4292666866L), ColorKt.Color(4282210944L), "ukuran tombol kecil sedang besar dp", null, null, null, (Function2) ComposableLambdaKt.rememberComposableLambda(1928922549, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda8
+            settingRowDataArr7[0] = new SettingRowData("Ukuran tombol", "Sedang 48 · Besar 56 dp", SettingsKt.getSettings(Icons.Filled.INSTANCE), ColorKt.Color(4292666866L), ColorKt.Color(4282210944L), "ukuran tombol sedang besar dp", null, null, null, (Function2) ComposableLambdaKt.rememberComposableLambda(1928922549, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda8
                 @Override // kotlin.jvm.functions.Function2
                 public final Object invoke(Object obj2, Object obj3) {
                     return MainActivityKt.SettingsScreen$lambda$562(function2, buttonSettings, (Composer) obj2, ((Integer) obj3).intValue());
@@ -11939,7 +11939,7 @@ public final class MainActivityKt {
             ComposerKt.sourceInformationMarkerStart(composer2, -690572176, "C:MainActivity.kt#w2tru3");
             composer2.startReplaceGroup(947560383);
             ComposerKt.sourceInformation(composer2, "*4034@166545L222,4040@166874L529,4033@166483L920");
-            for (Pair pair : CollectionsKt.listOf(new Pair[]{TuplesKt.to(44, "Kecil"), TuplesKt.to(48, "Sedang"), TuplesKt.to(56, "Besar")})) {
+            for (Pair pair : CollectionsKt.listOf(new Pair[]{TuplesKt.to(48, "Sedang"), TuplesKt.to(56, "Besar")})) {
                 final int iIntValue = ((Number) pair.component1()).intValue();
                 final String str = (String) pair.component2();
                 ComposerKt.sourceInformationMarkerStart(composer2, -806151754, "CC(remember):MainActivity.kt#9igjgp");
@@ -11955,7 +11955,7 @@ public final class MainActivityKt {
                     composer2.updateRememberedValue(objRememberedValue);
                 }
                 ComposerKt.sourceInformationMarkerEnd(composer2);
-                ButtonKt.OutlinedButton((Function0) objRememberedValue, SizeKt.height3ABfNKs(Modifier.Companion, Dp.constructorimpl(44.0f)), false, null, null, null, null, null, null, (Function3) ComposableLambdaKt.rememberComposableLambda(1710253450, true, new Function3() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda144
+                ButtonKt.OutlinedButton((Function0) objRememberedValue, SizeKt.height3ABfNKs(Modifier.Companion, Dp.constructorimpl(48.0f)), false, null, null, null, null, null, null, (Function3) ComposableLambdaKt.rememberComposableLambda(1710253450, true, new Function3() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda144
                     @Override // kotlin.jvm.functions.Function3
                     public final Object invoke(Object obj, Object obj2, Object obj3) {
                         return MainActivityKt.SettingsScreen$lambda$562$lambda$561$lambda$560$lambda$559(str, iIntValue, buttonSettings, (RowScope) obj, (Composer) obj2, ((Integer) obj3).intValue());
