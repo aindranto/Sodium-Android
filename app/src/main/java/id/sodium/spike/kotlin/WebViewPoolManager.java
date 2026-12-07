@@ -6,7 +6,9 @@
 
 package id.sodium.spike.kotlin;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.view.ViewGroup;
@@ -19,6 +21,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 import androidx.compose.runtime.SnapshotStateKt;
 import androidx.compose.runtime.snapshots.SnapshotStateList;
 import androidx.compose.runtime.snapshots.SnapshotStateMap;
@@ -239,6 +242,26 @@ public final class WebViewPoolManager {
                 rt.setCurrentUrl(url);
             }
 
+            // FIX S6: allowlist origin. Sebelumnya tidak ada shouldOverrideUrlLoading
+            // sama sekali — tautan apa pun dari dalam layanan (mis. tautan di chat
+            // WhatsApp) dimuat di WebView yang sama, dengan cookie sesi layanan
+            // aktif. Sekarang: navigasi ke origin layanan + domain autentikasi
+            // yang dikenal tetap di WebView; tautan di luar itu dibuka di
+            // browser sistem. Subframe (iframe, reCAPTCHA, embed) tidak
+            // disentuh — hanya navigasi main frame yang difilter.
+            @Override // android.webkit.WebViewClient
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (request == null || !request.isForMainFrame()) {
+                    return false;
+                }
+                return WebViewPoolManager.this.handleNavigation(def, request.getUrl());
+            }
+
+            @Override // android.webkit.WebViewClient
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return WebViewPoolManager.this.handleNavigation(def, url == null ? null : Uri.parse(url));
+            }
+
             @Override // android.webkit.WebViewClient
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 CharSequence description;
@@ -308,6 +331,71 @@ public final class WebViewPoolManager {
     /* JADX INFO: Access modifiers changed from: private */
     public final boolean isInitialUrl(ServiceDef def, String url) {
         return Intrinsics.areEqual(isInitialUrl$host(url), isInitialUrl$host(def.getUrl()));
+    }
+
+    // FIX S6: penentu navigasi. Mengembalikan true bila navigasi SUDAH ditangani
+    // (dibuka di luar WebView / ditelan dengan sengaja), false bila WebView
+    // boleh memuatnya. Aturan skema:
+    //   - http/https -> cek allowlist per layanan (ServiceOriginPolicy).
+    //   - blob/about/data/javascript -> konstruksi internal WebView, bukan
+    //     navigasi ke situs luar; biarkan WebView menangani (return false).
+    //     blob: dipakai unduhan/media di dalam layanan; data: ber-origin
+    //     opaque sehingga tidak bisa membaca cookie/storage layanan.
+    //   - sisanya (tel:, mailto:, intent:, market:, ...) -> lempar ke
+    //     aplikasi sistem yang bisa menanganinya.
+    private final boolean handleNavigation(ServiceDef def, Uri uri) {
+        if (uri == null) {
+            return false;
+        }
+        String scheme = uri.getScheme();
+        if (scheme == null) {
+            return false;
+        }
+        String lowerScheme = scheme.toLowerCase(Locale.ROOT);
+        if (lowerScheme.equals("blob") || lowerScheme.equals("about")
+                || lowerScheme.equals("data") || lowerScheme.equals("javascript")) {
+            return false;
+        }
+        if (!lowerScheme.equals("http") && !lowerScheme.equals("https")) {
+            if (openExternal(uri)) {
+                log("nav", def.getName() + ": skema " + lowerScheme + " dibuka di aplikasi sistem (" + uri + ")");
+                return true;
+            }
+            log("nav", def.getName() + ": tidak ada aplikasi untuk skema " + lowerScheme + " (" + uri + ") — tautan tidak dibuka");
+            Toast.makeText(this.appContext, "Tidak ada aplikasi untuk membuka tautan ini", Toast.LENGTH_SHORT).show();
+            return true;
+        }
+        if (ServiceOriginPolicy.isAllowedHost(def, uri.getHost())) {
+            return false;
+        }
+        log("nav", def.getName() + ": tautan luar dibuka di browser -> " + uri);
+        Toast.makeText(this.appContext, "Tautan dibuka di browser", Toast.LENGTH_SHORT).show();
+        if (openExternal(uri)) {
+            return true;
+        }
+        log("nav", def.getName() + ": browser sistem tidak tersedia — tautan tidak dibuka (" + uri + ")");
+        Toast.makeText(this.appContext, "Browser sistem tidak tersedia", Toast.LENGTH_SHORT).show();
+        return true;
+    }
+
+    // FIX S6: buka Uri di aplikasi luar. Mengembalikan true bila intent
+    // berhasil dikirim; false bila tidak ada aplikasi yang bisa menangani.
+    // Memakai appContext sehingga FLAG_ACTIVITY_NEW_TASK wajib.
+    private final boolean openExternal(Uri uri) {
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            if (intent.resolveActivity(this.appContext.getPackageManager()) == null) {
+                return false;
+            }
+            this.appContext.startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            return false;
+        } catch (SecurityException e) {
+            log("nav", "membuka tautan ditolak sistem (" + uri + "): " + e.getMessage());
+            return false;
+        }
     }
 
     public final void plantMarker(final String serviceId) {
