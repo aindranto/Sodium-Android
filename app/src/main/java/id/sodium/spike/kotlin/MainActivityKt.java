@@ -11047,10 +11047,10 @@ public final class MainActivityKt {
             long jCurrentTimeMillis = System.currentTimeMillis();
             boolean z5 = j > jCurrentTimeMillis;
             if (!z5) {
-                str = "Tahan angka belum dibaca untuk sementara (gaya Mode Senyap desktop; penahanan notifikasi menyusul di Gerbang C)";
+                str = "Tahan angka belum dibaca untuk sementara";
             } else {
                 if (j == Long.MAX_VALUE) {
-                    str = "Senyap aktif sampai dimatikan — angka belum dibaca ditahan (penahanan notifikasi menyusul di Gerbang C)";
+                    str = "Senyap aktif sampai dimatikan — angka belum dibaca ditahan";
                 } else {
                     str = "Senyap aktif sampai " + new SimpleDateFormat("HH:mm, dd MMM", Locale.forLanguageTag("id-ID")).format(new Date(j)) + " — angka belum dibaca ditahan";
                 }
@@ -11844,7 +11844,7 @@ public final class MainActivityKt {
             if (i == Integer.MAX_VALUE) {
                 str = "Tanpa batas: semua layanan tetap hidup. Peringatan gaya desktop — pemakaian RAM bisa besar dan sistem dapat membunuh proses.";
             } else {
-                str = "Melewati batas, layanan yang paling lama tidak dibuka di-destroy (halamannya saja — sesi login di storage tetap utuh).";
+                str = "Melewati batas, layanan yang paling lama tidak dibuka ditutup (halamannya saja — sesi login tetap tersimpan).";
             }
             TextKt.TextNvy7gAk(str, null, MaterialTheme.INSTANCE.getColorScheme(composer, MaterialTheme.$stable).getOnSurfaceVariant0d7_KjU(), null, 0L, null, null, null, 0L, null, null, 0L, 0, false, 0, 0, null, MaterialTheme.INSTANCE.getTypography(composer, MaterialTheme.$stable).getBodySmall(), composer, 0, 0, 131066);
             ComposerKt.sourceInformationMarkerEnd(composer);

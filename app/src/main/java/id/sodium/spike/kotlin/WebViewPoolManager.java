@@ -218,7 +218,7 @@ public final class WebViewPoolManager {
             container.removeView(webView);
             ServiceRuntime runtime = (ServiceRuntime) this.runtimes.get(str);
             if (runtime != null) {
-                log("pool", "hide " + runtime.getDef().getName() + ": dilepas dari layar, tetap hidup (tidak di-destroy)");
+                log("pool", "hide " + runtime.getDef().getName() + ": dilepas dari layar, tetap hidup (tidak ditutup)");
             }
         }
         this.currentServiceId = null;
@@ -277,7 +277,7 @@ public final class WebViewPoolManager {
         ServiceRuntime serviceRuntime = (ServiceRuntime) this.runtimes.get(serviceId);
         if (serviceRuntime != null) {
             serviceRuntime.setState(AliveState.EVICTED);
-            log("evict", serviceRuntime.getDef().getName() + " di-destroy (" + reason + "). Storage/sesi TIDAK dihapus.");
+            log("evict", serviceRuntime.getDef().getName() + " ditutup (" + reason + "). Storage/sesi TIDAK dihapus.");
         }
     }
 
@@ -322,7 +322,7 @@ public final class WebViewPoolManager {
         webView.destroy();
         if (runtime != null) {
             runtime.setState(AliveState.EVICTED);
-            log("evict", runtime.getDef().getName() + " di-destroy (layanan dihapus). Storage/sesi TIDAK dihapus.");
+            log("evict", runtime.getDef().getName() + " ditutup (layanan dihapus). Storage/sesi TIDAK dihapus.");
         }
     }
 
