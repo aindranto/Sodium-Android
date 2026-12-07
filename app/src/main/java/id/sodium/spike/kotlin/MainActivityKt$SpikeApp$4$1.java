@@ -76,7 +76,17 @@ final class MainActivityKt$SpikeApp$4$1 extends SuspendLambda implements Functio
             SessionState.saveScreen(this.$container.getContext(), MainActivityKt.SpikeApp$lambda$1(this.$screen$delegate));
             if (Intrinsics.areEqual(MainActivityKt.SpikeApp$lambda$1(this.$screen$delegate), Screen.Main.INSTANCE) && (strSpikeApp$lambda$7 = MainActivityKt.SpikeApp$lambda$7(this.$selectedId$delegate)) != null && this.$pool.getRuntimes().get(strSpikeApp$lambda$7) != null) {
                 this.$onServiceOpened.invoke(strSpikeApp$lambda$7);
-                this.$pool.show(strSpikeApp$lambda$7, this.$container);
+                // FIX R9: tampilkan indikator loading segera — sebelum ini
+                // progres masih null sampai callback onProgressChanged
+                // pertama, sehingga ServiceLoadBar tidak menampilkan apa
+                // pun dan layar terlihat putih. show() mengembalikan true
+                // bila WebView baru dibuat (load dimulai); progres 0
+                // membuat bilah langsung tampil, lalu terisi mengikuti
+                // callback dan menghilang saat mencapai 100.
+                boolean isNewWebView = this.$pool.show(strSpikeApp$lambda$7, this.$container);
+                if (isNewWebView) {
+                    this.$loadProgress.put(strSpikeApp$lambda$7, Integer.valueOf(0));
+                }
                 WebView webViewWebViewOf = this.$pool.webViewOf(strSpikeApp$lambda$7);
                 if (webViewWebViewOf != null) {
                     SnapshotStateMap<String, Integer> snapshotStateMap = this.$loadProgress;
