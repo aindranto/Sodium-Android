@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aturan ekstraksi data API 31+ (FIX S1) — dipakai via
+     android:dataExtractionRules. Isinya sama dengan backup_rules.xml:
+     pengecualian yang sama berlaku untuk cloud backup MAUPUN device
+     transfer (pindah HP), karena risiko sesinya identik. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_webview/"/>
+        <exclude domain="file" path="app_webview/"/>
+        <exclude domain="sharedpref" path="sodium_kotlin_spike_encrypted.xml"/>
+        <exclude domain="sharedpref" path="sodium_kotlin_spike.xml"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_webview/"/>
+        <exclude domain="file" path="app_webview/"/>
+        <exclude domain="sharedpref" path="sodium_kotlin_spike_encrypted.xml"/>
+        <exclude domain="sharedpref" path="sodium_kotlin_spike.xml"/>
+    </device-transfer>
+</data-extraction-rules>

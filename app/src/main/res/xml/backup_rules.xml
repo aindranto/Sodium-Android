@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aturan Auto Backup (FIX S1) — dipakai via android:fullBackupContent.
+     Default Auto Backup mencakup semua file, shared_prefs, dan database;
+     yang dikecualikan di sini adalah data yang TIDAK BOLEH ikut backup
+     karena akan membocorkan sesi login atau tidak bisa dipulihkan. -->
+<full-backup-content>
+    <!-- Sesi login WebView (cookie, Web Storage, cache, service worker)
+         tinggal di app_webview/. Bila ikut backup, siapa pun yang
+         memulihkan backup itu (perangkat lain / akun Google yang sama)
+         mendapat sesi login WhatsApp/Gmail/dll yang masih hidup. -->
+    <exclude domain="root" path="app_webview/"/>
+    <exclude domain="file" path="app_webview/"/>
+
+    <!-- Pref terenkripsi (FIX S2): kunci MasterKey hidup di AndroidKeyStore
+         dan TIDAK ikut backup — file ini tidak bisa didekripsi di perangkat
+         lain (atau setelah install ulang), jadi mengecualikannya mencegah
+         harapan palsu dan menghemat ruang backup. -->
+    <exclude domain="sharedpref" path="sodium_kotlin_spike_encrypted.xml"/>
+
+    <!-- Pref plaintext lama (pra-S2): jangan pernah terkirim ke cloud.
+         Setelah migrasi S2 file ini dihapus, tapi backup bisa jalan
+         sebelum migrasi pertama selesai. -->
+    <exclude domain="sharedpref" path="sodium_kotlin_spike.xml"/>
+</full-backup-content>
