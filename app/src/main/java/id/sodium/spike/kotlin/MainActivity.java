@@ -920,6 +920,19 @@ public final class MainActivity extends ComponentActivity {
         } else {
             reportPersistFailure("Layanan " + serviceDef.getName() + " diubah di memori, tapi daftar baru GAGAL tersimpan di disk — perubahan bisa hilang saat aplikasi dibuka ulang.");
         }
+        // FIX R5: layanan yang dinonaktifkan tidak boleh tetap hidup di pool
+        // — evict WebView-nya supaya berhenti berjalan dan membebaskan
+        // memori. Bila layanan itu sedang tampil, penanda last_service juga
+        // dibersihkan (clearStaleServiceMarkers menggantinya dengan layanan
+        // aktif pertama) supaya start berikutnya tidak mencoba membukanya
+        // lagi; di sesi ini pengguna memilih layanan lain dari drawer.
+        if (serviceDef2.getEnabled() && !serviceDef.getEnabled()) {
+            boolean wasCurrent = Intrinsics.areEqual(getPool().getCurrentServiceId(), serviceDef.getId());
+            getPool().evictService(serviceDef.getId(), "layanan dinonaktifkan");
+            if (wasCurrent) {
+                clearStaleServiceMarkers(serviceDef.getId());
+            }
+        }
         if (!Intrinsics.areEqual(serviceDef2.getUrl(), serviceDef.getUrl()) || serviceDef2.getDesktopUa() != serviceDef.getDesktopUa()) {
             rebuildPool();
             getPool().log("layanan", "Layanan diubah (alamat/UA): " + serviceDef.getName() + " → " + serviceDef.getUrl() + "; pool dibangun ulang, sesi di storage tetap");

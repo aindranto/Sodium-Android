@@ -166,6 +166,13 @@ public final class WebViewPoolManager {
             log("pool", "show dibatalkan: runtime tidak ditemukan untuk " + serviceId);
             return false;
         }
+        // FIX R5: jangan tampilkan layanan nonaktif — mis. layanan aktif
+        // yang baru dinonaktifkan lewat Kelola, atau last_service lama yang
+        // menunjuk layanan yang sudah nonaktif.
+        if (!serviceRuntime.getDef().getEnabled()) {
+            log("pool", serviceRuntime.getDef().getName() + ": tidak ditampilkan — layanan nonaktif");
+            return false;
+        }
         detachCurrent(container);
         WebView webViewCreateWebView = this.webViews.get(serviceId);
         if (webViewCreateWebView == null) {
@@ -264,6 +271,20 @@ public final class WebViewPoolManager {
         if (serviceRuntime != null) {
             serviceRuntime.setState(AliveState.EVICTED);
             log("evict", serviceRuntime.getDef().getName() + " di-destroy (" + reason + "). Storage/sesi TIDAK dihapus.");
+        }
+    }
+
+    // FIX R5: evict WebView layanan yang dinonaktifkan — tanpa ini WebView
+    // layanan yang dimatikan pengguna tetap hidup di pool dan terus
+    // berjalan. Berbeda dengan removeService() (R4, dipakai saat hapus),
+    // runtime dipertahankan supaya layanan bisa diaktifkan lagi tanpa
+    // membangun ulang pool; state jadi EVICTED dan WebView dibuat ulang
+    // saat layanan diaktifkan lagi lalu dibuka.
+    public final void evictService(String serviceId, String reason) {
+        Intrinsics.checkNotNullParameter(serviceId, "serviceId");
+        evict(serviceId, reason);
+        if (Intrinsics.areEqual(serviceId, this.currentServiceId)) {
+            this.currentServiceId = null;
         }
     }
 
