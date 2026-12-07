@@ -201,8 +201,18 @@ public final class MainActivity extends ComponentActivity {
             ServiceCatalog.INSTANCE.replaceAll(loadResult.services);
             if (loadResult.restoredFromBackup) {
                 dataNotice = "Data layanan utama rusak — dipulihkan dari cadangan (" + loadResult.services.size() + " layanan).";
-            } else if (loadResult.skippedEntries > 0) {
-                dataNotice = loadResult.skippedEntries + " layanan rusak dilewati; " + loadResult.services.size() + " layanan yang masih valid tetap dipakai.";
+            } else {
+                if (loadResult.skippedEntries > 0) {
+                    dataNotice = loadResult.skippedEntries + " layanan rusak dilewati; " + loadResult.services.size() + " layanan yang masih valid tetap dipakai.";
+                }
+                // FIX S3: beri tahu bila ada ID ganda yang diberi ID baru
+                // saat load, supaya perubahan ID tidak terjadi diam-diam
+                // (pin/layanan-terakhir yang merujuk ID lama jatuh ke
+                // layanan pertama yang aktif — perilaku aman yang sudah ada).
+                if (loadResult.renamedEntries > 0) {
+                    String renameNotice = loadResult.renamedEntries + " layanan punya ID ganda dan diberi ID baru agar tidak tertukar.";
+                    dataNotice = dataNotice == null ? renameNotice : dataNotice + " " + renameNotice;
+                }
             }
         } else {
             // FIX K1 (CORRUPT): jangan pernah menimpa prefs saat data rusak.
@@ -726,10 +736,27 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private final void addService(ServiceDef def) {
-        ServiceCatalog.INSTANCE.getServices().add(def);
+        // FIX S3: tegakkan keunikan ID di sini — satu-satunya jalur tambah
+        // layanan, jadi tidak bisa dilewati. uniqueId() di layar tambah
+        // dihitung dari snapshot list saat komposisi, sehingga ketukan
+        // ganda bisa menghasilkan ID sama; pemeriksaan ulang terhadap
+        // list yang sedang dimutasi — di thread utama, tanpa jeda antara
+        // cek dan tambah — menutup celah itu. Runtime juga didaftarkan
+        // dengan ID final (yang mungkin baru), bukan ID asal.
+        ServiceDef toAdd = def;
+        if (ServiceCatalog.INSTANCE.byId(def.getId()) != null) {
+            Set<String> existingIds = new LinkedHashSet<>();
+            for (ServiceDef s : ServiceCatalog.INSTANCE.getServices()) {
+                existingIds.add(s.getId());
+            }
+            String newId = ServiceTemplates.INSTANCE.uniqueId(def.getId(), existingIds);
+            toAdd = def.copy(newId, def.getName(), def.getShortName(), def.getAccountLabel(), def.getUrl(), def.getDesktopUa(), def.getMonogram(), def.getTileColor(), def.getIconMode(), def.getIconText(), def.getIconImage(), def.getIconColor(), def.getIconHue(), def.getEnabled());
+            getPool().log("layanan", "ID bentrok saat tambah layanan (" + def.getId() + ") — dipakai ID baru: " + newId);
+        }
+        ServiceCatalog.INSTANCE.getServices().add(toAdd);
         persistServices();
-        getPool().getRuntimes().put(def.getId(), new ServiceRuntime(def));
-        getPool().log("layanan", "Layanan ditambah: " + def.getName() + " (" + def.getUrl() + ")");
+        getPool().getRuntimes().put(toAdd.getId(), new ServiceRuntime(toAdd));
+        getPool().log("layanan", "Layanan ditambah: " + toAdd.getName() + " (" + toAdd.getUrl() + ")");
     }
 
     private final void applyEdit(ServiceDef serviceDef) {

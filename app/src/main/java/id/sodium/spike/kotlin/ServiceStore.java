@@ -9,8 +9,10 @@ package id.sodium.spike.kotlin;
 import android.content.SharedPreferences;
 import androidx.autofill.HintConstants;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import kotlin.Metadata;
 import kotlin.collections.CollectionsKt;
 import kotlin.collections.IntIterator;
@@ -55,39 +57,49 @@ public final class ServiceStore {
         public final List<ServiceDef> services;
         /** Jumlah entri rusak yang dilewati saat parse parsial. */
         public final int skippedEntries;
+        /** Jumlah entri yang ID-nya bentrok dan diberi ID baru (FIX S3). */
+        public final int renamedEntries;
         /** True bila services berasal dari cadangan, bukan data utama. */
         public final boolean restoredFromBackup;
 
-        private LoadResult(Status status, List<ServiceDef> services, int skippedEntries, boolean restoredFromBackup) {
+        private LoadResult(Status status, List<ServiceDef> services, int skippedEntries, int renamedEntries, boolean restoredFromBackup) {
             this.status = status;
             this.services = services;
             this.skippedEntries = skippedEntries;
+            this.renamedEntries = renamedEntries;
             this.restoredFromBackup = restoredFromBackup;
         }
 
         static LoadResult ok(List<ServiceDef> services, int skippedEntries, boolean restoredFromBackup) {
-            return new LoadResult(Status.OK, services, skippedEntries, restoredFromBackup);
+            return new LoadResult(Status.OK, services, skippedEntries, 0, restoredFromBackup);
+        }
+
+        static LoadResult ok(List<ServiceDef> services, int skippedEntries, boolean restoredFromBackup, int renamedEntries) {
+            return new LoadResult(Status.OK, services, skippedEntries, renamedEntries, restoredFromBackup);
         }
 
         static LoadResult noData() {
-            return new LoadResult(Status.NO_DATA, CollectionsKt.emptyList(), 0, false);
+            return new LoadResult(Status.NO_DATA, CollectionsKt.emptyList(), 0, 0, false);
         }
 
         static LoadResult corrupt() {
-            return new LoadResult(Status.CORRUPT, CollectionsKt.emptyList(), 0, false);
+            return new LoadResult(Status.CORRUPT, CollectionsKt.emptyList(), 0, 0, false);
         }
     }
 
-    /** Hasil parse satu string JSON: daftar + jumlah entri yang dilewati. */
+    /** Hasil parse satu string JSON: daftar + jumlah entri yang dilewati
+     * + jumlah entri yang ID-nya bentrok dan diberi ID baru (FIX S3). */
     private static final class ParseOutcome {
         final boolean ok;
         final List<ServiceDef> services;
         final int skipped;
+        final int renamed;
 
-        ParseOutcome(boolean ok, List<ServiceDef> services, int skipped) {
+        ParseOutcome(boolean ok, List<ServiceDef> services, int skipped, int renamed) {
             this.ok = ok;
             this.services = services;
             this.skipped = skipped;
+            this.renamed = renamed;
         }
     }
 
@@ -102,7 +114,7 @@ public final class ServiceStore {
             // Data utama bisa dipakai: penuh, atau parsial (entri rusak
             // dilewati, yang valid dipertahankan). "[]" yang sah — pengguna
             // yang menghapus semua layanan — juga lolos di sini.
-            return LoadResult.ok(main.services, main.skipped, false);
+            return LoadResult.ok(main.services, main.skipped, false, main.renamed);
         }
         // Data utama rusak (bukan array JSON, atau semua entrinya rusak):
         // coba cadangan terakhir yang valid. Byte utama TIDAK disentuh —
@@ -111,7 +123,7 @@ public final class ServiceStore {
         if (backupRaw != null) {
             ParseOutcome backup = parseServices(backupRaw);
             if (backup.ok && !backup.services.isEmpty()) {
-                return LoadResult.ok(backup.services, 0, true);
+                return LoadResult.ok(backup.services, 0, true, backup.renamed);
             }
         }
         return LoadResult.corrupt();
@@ -127,7 +139,9 @@ public final class ServiceStore {
     // harus ada, field lain toleran via opt*.
     private static ParseOutcome parseServices(String raw) {
         ArrayList<ServiceDef> services = new ArrayList<>();
+        Set<String> seenIds = new HashSet<>();
         int skipped = 0;
+        int renamed = 0;
         try {
             JSONArray array = new JSONArray(raw);
             for (int i = 0; i < array.length(); i++) {
@@ -155,16 +169,28 @@ public final class ServiceStore {
                     if (iconImage.length() == 0) {
                         iconImage = null;
                     }
-                    services.add(new ServiceDef(id, name, shortName, accountLabel, url, desktopUa, monogram, tileColor, iconMode, iconText, iconImage, obj.optLong("iconColor", 4280097558L), RangesKt.coerceIn(obj.optInt("iconHue", 0), 0, 359), obj.optBoolean("enabled", true)));
+                    ServiceDef def = new ServiceDef(id, name, shortName, accountLabel, url, desktopUa, monogram, tileColor, iconMode, iconText, iconImage, obj.optLong("iconColor", 4280097558L), RangesKt.coerceIn(obj.optInt("iconHue", 0), 0, 359), obj.optBoolean("enabled", true));
+                    // FIX S3: tegakkan ID unik saat load. Restore berisi ID
+                    // ganda tidak boleh masuk katalog apa adanya — duplikat
+                    // kedua dan seterusnya diberi ID baru (sufiks -2, -3,
+                    // ...) supaya byId/edit/hapus selalu mengenai layanan
+                    // yang dimaksud. ID pertama yang ditemui dipertahankan.
+                    if (!seenIds.add(def.getId())) {
+                        String newId = ServiceTemplates.INSTANCE.uniqueId(def.getId(), seenIds);
+                        def = def.copy(newId, def.getName(), def.getShortName(), def.getAccountLabel(), def.getUrl(), def.getDesktopUa(), def.getMonogram(), def.getTileColor(), def.getIconMode(), def.getIconText(), def.getIconImage(), def.getIconColor(), def.getIconHue(), def.getEnabled());
+                        seenIds.add(newId);
+                        renamed++;
+                    }
+                    services.add(def);
                 } catch (Throwable unused) {
                     // Satu entri rusak: lewati saja, jangan gugurkan daftar.
                     skipped++;
                 }
             }
-            return new ParseOutcome(true, services, skipped);
+            return new ParseOutcome(true, services, skipped, renamed);
         } catch (Throwable unused2) {
             // Bukan array JSON sama sekali (string terpotong, dsb).
-            return new ParseOutcome(false, services, skipped);
+            return new ParseOutcome(false, services, skipped, renamed);
         }
     }
 
