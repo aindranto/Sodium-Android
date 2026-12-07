@@ -677,7 +677,35 @@ public final class MainActivity extends ComponentActivity {
     @Override
     protected void onPause() {
         saveSessionState();
+        // FIX S7: jeda semua WebView saat aplikasi ke latar — tanpa ini
+        // audio/video dan timer halaman terus berjalan di latar belakang.
+        WebViewPoolManager pool = this.poolState.getValue();
+        if (pool != null) {
+            pool.pauseAll();
+        }
         super.onPause();
+    }
+
+    // FIX S7: lanjutkan lagi WebView saat aplikasi kembali ke depan, dan
+    // destroy semuanya saat Activity benar-benar selesai (manifest memakai
+    // configChanges sehingga rotasi tidak me-recreate Activity; onDestroy
+    // berarti aplikasi ditutup, bukan rotasi).
+    @Override
+    protected void onResume() {
+        super.onResume();
+        WebViewPoolManager pool = this.poolState.getValue();
+        if (pool != null) {
+            pool.resumeAll();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        WebViewPoolManager pool = this.poolState.getValue();
+        if (pool != null) {
+            pool.destroyAll();
+        }
+        super.onDestroy();
     }
 
     @Override

@@ -114,6 +114,36 @@ public final class WebViewPoolManager {
         return this.webViews.size();
     }
 
+    // FIX S7: teruskan lifecycle Activity ke semua WebView di pool. Tanpa
+    // ini halaman web (audio/video, timer, jaringan) terus berjalan saat
+    // aplikasi di latar belakang, dan WebView tidak pernah di-destroy saat
+    // Activity selesai. Dipanggil dari MainActivity onPause/onResume/
+    // onDestroy (selalu di thread UI, sesuai kontrak lifecycle Activity).
+    public final void pauseAll() {
+        for (WebView webView : this.webViews.values()) {
+            if (webView != null) {
+                webView.onPause();
+            }
+        }
+    }
+
+    public final void resumeAll() {
+        for (WebView webView : this.webViews.values()) {
+            if (webView != null) {
+                webView.onResume();
+            }
+        }
+    }
+
+    public final void destroyAll() {
+        // Pakai evict() per layanan: lepas dari parent, destroy, set state
+        // EVICTED, dan catat di log — sama seperti evict karena batas hidup.
+        for (String serviceId : new ArrayList<>(this.webViews.keySet())) {
+            evict(serviceId, "activity selesai");
+        }
+        this.currentServiceId = null;
+    }
+
     public final WebView webViewOf(String serviceId) {
         Intrinsics.checkNotNullParameter(serviceId, "serviceId");
         return this.webViews.get(serviceId);
