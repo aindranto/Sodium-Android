@@ -7,6 +7,7 @@
 package id.sodium.spike.kotlin;
 
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.CookieManager;
@@ -87,7 +88,13 @@ public final class MainActivity extends ComponentActivity {
         Intrinsics.checkNotNullExpressionValue(insetsController, "getInsetsController(...)");
         insetsController.setAppearanceLightStatusBars(!z2);
         insetsController.setAppearanceLightNavigationBars(!z2);
-        WebView.setWebContentsDebuggingEnabled(true);
+        // FIX T1: debugging WebView hanya untuk build debug. Tanpa guard, sesi login
+        // semua layanan bisa diintip dari komputer lewat chrome://inspect via USB.
+        // BuildConfig tidak ada di proyek hasil decompile ini, jadi dipakai
+        // ApplicationInfo.FLAG_DEBUGGABLE (setara: true hanya di build debug).
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            WebView.setWebContentsDebuggingEnabled(true);
+        }
         SharedPreferences sharedPreferences = getSharedPreferences("sodium_kotlin_spike", 0);
         Intrinsics.checkNotNullExpressionValue(sharedPreferences, "getSharedPreferences(...)");
         this.prefs = sharedPreferences;
