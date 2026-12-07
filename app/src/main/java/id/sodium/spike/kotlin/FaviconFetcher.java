@@ -369,10 +369,33 @@ public final class FaviconFetcher {
         return decodeIconBytes(bArrDownloadBytes);
     }
 
+    // FIX S10: batas dimensi decode ikon — PNG 2 MB yang sangat lebar bisa
+    // mengembang menjadi ratusan MB bitmap sebelum dinormalisasi ke 256 px.
+    private static final int MAX_DECODE_DIM_PX = 1024;
+
+    /** Decode byte array dengan batas dimensi: baca dimensi dulu tanpa
+     * alokasi (inJustDecodeBounds), lalu downsample agar sisi terpanjang
+     * <= MAX_DECODE_DIM_PX sebelum decode penuh. */
+    private static final Bitmap decodeBounded(byte[] bytes, int offset, int length) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(bytes, offset, length, bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            return null;
+        }
+        int sampleSize = 1;
+        while (Math.max(bounds.outWidth, bounds.outHeight) / sampleSize > MAX_DECODE_DIM_PX) {
+            sampleSize *= 2;
+        }
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = sampleSize;
+        return BitmapFactory.decodeByteArray(bytes, offset, length, options);
+    }
+
     private final Bitmap decodeIconBytes(byte[] bytes) {
         Bitmap bitmapDecodeByteArray;
         int i;
-        Bitmap bitmapDecodeByteArray2 = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+        Bitmap bitmapDecodeByteArray2 = decodeBounded(bytes, 0, bytes.length);
         if (bitmapDecodeByteArray2 != null) {
             return bitmapDecodeByteArray2;
         }
@@ -399,7 +422,7 @@ public final class FaviconFetcher {
                 }
                 int iDecodeIconBytes$le32 = decodeIconBytes$le32(bytes, i4 + 14);
                 int iDecodeIconBytes$le33 = decodeIconBytes$le32(bytes, i4 + 18);
-                if (iDecodeIconBytes$le32 > 4 && iDecodeIconBytes$le33 >= 0 && iDecodeIconBytes$le33 + iDecodeIconBytes$le32 <= bytes.length && bytes[iDecodeIconBytes$le33] == -119 && bytes[iDecodeIconBytes$le33 + 1] == 80 && bytes[iDecodeIconBytes$le33 + 2] == 78 && bytes[iDecodeIconBytes$le33 + 3] == 71 && (bitmapDecodeByteArray = BitmapFactory.decodeByteArray(bytes, iDecodeIconBytes$le33, iDecodeIconBytes$le32)) != null && (i = i6 * i7) > i2) {
+                if (iDecodeIconBytes$le32 > 4 && iDecodeIconBytes$le33 >= 0 && iDecodeIconBytes$le33 + iDecodeIconBytes$le32 <= bytes.length && bytes[iDecodeIconBytes$le33] == -119 && bytes[iDecodeIconBytes$le33 + 1] == 80 && bytes[iDecodeIconBytes$le33 + 2] == 78 && bytes[iDecodeIconBytes$le33 + 3] == 71 && (bitmapDecodeByteArray = decodeBounded(bytes, iDecodeIconBytes$le33, iDecodeIconBytes$le32)) != null && (i = i6 * i7) > i2) {
                     bitmap = bitmapDecodeByteArray;
                     i2 = i;
                 }

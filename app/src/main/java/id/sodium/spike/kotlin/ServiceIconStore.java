@@ -34,6 +34,9 @@ import kotlin.text.StringsKt;
 public final class ServiceIconStore {
     private static final String DIR_NAME = "service_icons";
     private static final int MAX_PX = 256;
+    // FIX S10: batas dimensi decode (sama seperti FaviconFetcher) — file ikon
+    // ditulis aplikasi sendiri, tapi bisa diganti/di-restore dari luar.
+    private static final int MAX_DECODE_DIM_PX = 1024;
     public static final ServiceIconStore INSTANCE = new ServiceIconStore();
     private static final Map<String, Bitmap> cache = Collections.synchronizedMap(new HashMap());
     public static final int $stable = 8;
@@ -51,6 +54,25 @@ public final class ServiceIconStore {
         return new File(dir(context), name);
     }
 
+    /** FIX S10: decode file dengan batas dimensi — baca dimensi dulu tanpa
+     * alokasi (inJustDecodeBounds), downsample bila sisi terpanjang
+     * > MAX_DECODE_DIM_PX, baru decode penuh. */
+    private static final Bitmap decodeBoundedFile(File file) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(file.getAbsolutePath(), bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            return null;
+        }
+        int sampleSize = 1;
+        while (Math.max(bounds.outWidth, bounds.outHeight) / sampleSize > MAX_DECODE_DIM_PX) {
+            sampleSize *= 2;
+        }
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = sampleSize;
+        return BitmapFactory.decodeFile(file.getAbsolutePath(), options);
+    }
+
     public final Bitmap load(Context context, String name) {
         Object objM7654constructorimpl;
         Intrinsics.checkNotNullParameter(context, "context");
@@ -66,7 +88,7 @@ public final class ServiceIconStore {
         }
         Bitmap bitmap2;
         try {
-            bitmap2 = BitmapFactory.decodeFile(file.getAbsolutePath());
+            bitmap2 = decodeBoundedFile(file);
         } catch (Throwable th) {
             bitmap2 = null;
         }
