@@ -596,6 +596,9 @@ public final class MainActivity extends ComponentActivity {
         }
         sharedPreferences.edit().putInt("alive_limit", i).apply();
         mainActivity.getPool().log("setelan", "batas hidup diubah ke " + i);
+        // FIX R6: evict kelebihan WebView segera — tanpa ini batas baru
+        // baru terasa saat layanan lain dibuka.
+        mainActivity.getPool().enforceAliveLimit();
         return Unit.INSTANCE;
     }
 

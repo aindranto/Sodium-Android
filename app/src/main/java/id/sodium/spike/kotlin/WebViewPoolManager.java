@@ -254,6 +254,13 @@ public final class WebViewPoolManager {
         }
     }
 
+    // FIX R6: tegakkan batas hidup segera — evictIfNeeded() sebelumnya
+    // hanya dipanggil dari show(), sehingga menurunkan batas tidak
+    // berpengaruh sampai layanan lain dibuka.
+    public final void enforceAliveLimit() {
+        evictIfNeeded();
+    }
+
     private final void evict(String serviceId, String reason) {
         WebView webViewRemove = this.webViews.remove(serviceId);
         if (webViewRemove == null) {
