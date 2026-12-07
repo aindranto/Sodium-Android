@@ -7295,6 +7295,16 @@ public final class MainActivityKt {
             ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
             final MutableState mutableState10 = mutableState2;
             OutlinedTextFieldKt.OutlinedTextField(strCustomServiceFormScreen$lambda$304, (Function1<? super String, Unit>) objRememberedValue6, modifierBringIntoViewOnFocus2, false, false, (TextStyle) null, (Function2<? super Composer, ? super Integer, Unit>) ComposableSingletons$MainActivityKt.INSTANCE.m7617getLambda$2016037885$app(), (Function2<? super Composer, ? super Integer, Unit>) null, (Function2<? super Composer, ? super Integer, Unit>) null, (Function2<? super Composer, ? super Integer, Unit>) null, (Function2<? super Composer, ? super Integer, Unit>) null, (Function2<? super Composer, ? super Integer, Unit>) null, (Function2<? super Composer, ? super Integer, Unit>) null, false, (VisualTransformation) null, (KeyboardOptions) null, (KeyboardActions) null, true, 0, 0, (MutableInteractionSource) null, (Shape) null, (TextFieldColors) null, composerStartRestartGroup, 1572912, 12582912, 0, 8257464);
+            // FIX S12: pesan error validasi URL + preview URL ternormalisasi di bawah field URL.
+            String urlErrorAdd = ServiceTemplates.INSTANCE.validateUrl(strCustomServiceFormScreen$lambda$304);
+            if (urlErrorAdd != null) {
+                TextKt.TextNvy7gAk(urlErrorAdd, null, MaterialTheme.INSTANCE.getColorScheme(composerStartRestartGroup, MaterialTheme.$stable).getError0d7_KjU(), null, 0L, null, null, null, 0L, null, null, 0L, TextOverflow.Companion.getEllipsisgIe3tQ8(), false, 1, 0, null, MaterialTheme.INSTANCE.getTypography(composerStartRestartGroup, MaterialTheme.$stable).getBodySmall(), composerStartRestartGroup, 0, 24960, 110586);
+            } else {
+                String normalizedAdd = ServiceTemplates.INSTANCE.normalizeUrl(strCustomServiceFormScreen$lambda$304);
+                if (!StringsKt.isBlank((CharSequence) strCustomServiceFormScreen$lambda$304) && !Intrinsics.areEqual(normalizedAdd, StringsKt.trim((CharSequence) strCustomServiceFormScreen$lambda$304).toString())) {
+                    TextKt.TextNvy7gAk("Akan disimpan: " + normalizedAdd, null, MaterialTheme.INSTANCE.getColorScheme(composerStartRestartGroup, MaterialTheme.$stable).getOnSurfaceVariant0d7_KjU(), null, 0L, null, null, null, 0L, null, null, 0L, TextOverflow.Companion.getEllipsisgIe3tQ8(), false, 1, 0, null, MaterialTheme.INSTANCE.getTypography(composerStartRestartGroup, MaterialTheme.$stable).getBodySmall(), composerStartRestartGroup, 0, 24960, 110586);
+                }
+            }
             SpacerKt.Spacer(SizeKt.height3ABfNKs(Modifier.Companion, Dp.constructorimpl(8.0f)), composerStartRestartGroup, 6);
             String strCustomServiceFormScreen$lambda$307 = CustomServiceFormScreen$lambda$307(mutableState7);
             Modifier modifierBringIntoViewOnFocus3 = bringIntoViewOnFocus(SizeKt.fillMaxWidth$default(Modifier.Companion, 0.0f, 1, null), composerStartRestartGroup, 6);
@@ -7452,7 +7462,8 @@ public final class MainActivityKt {
             ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
             ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
             SpacerKt.Spacer(SizeKt.height3ABfNKs(Modifier.Companion, Dp.constructorimpl(8.0f)), composerStartRestartGroup, 6);
-            boolean z2 = (StringsKt.isBlank(CustomServiceFormScreen$lambda$301(mutableState9)) || StringsKt.isBlank(CustomServiceFormScreen$lambda$304(mutableState10))) ? false : true;
+            // FIX S12: tombol Simpan nonaktif bila URL tidak valid (lihat validateUrl).
+            boolean z2 = (StringsKt.isBlank(CustomServiceFormScreen$lambda$301(mutableState9)) || StringsKt.isBlank(CustomServiceFormScreen$lambda$304(mutableState10)) || ServiceTemplates.INSTANCE.validateUrl(CustomServiceFormScreen$lambda$304(mutableState10)) != null) ? false : true;
             Modifier modifierM755height3ABfNKs3 = SizeKt.height3ABfNKs(SizeKt.fillMaxWidth$default(Modifier.Companion, 0.0f, 1, null), Dp.constructorimpl(48.0f));
             ComposerKt.sourceInformationMarkerStart(composerStartRestartGroup, 1839826314, "CC(remember):MainActivity.kt#9igjgp");
             boolean zChangedInstance = ((i4 & 896) == 256) | composerStartRestartGroup.changedInstance(list2);
@@ -8875,6 +8886,16 @@ public final class MainActivityKt {
             }
             ComposerKt.sourceInformationMarkerEnd(composer);
             OutlinedTextFieldKt.OutlinedTextField(strEditServiceDialog$lambda$385, (Function1<? super String, Unit>) objRememberedValue, modifierBringIntoViewOnFocus, false, false, (TextStyle) null, (Function2<? super Composer, ? super Integer, Unit>) ComposableSingletons$MainActivityKt.INSTANCE.m7613getLambda$1967183789$app(), (Function2<? super Composer, ? super Integer, Unit>) null, (Function2<? super Composer, ? super Integer, Unit>) null, (Function2<? super Composer, ? super Integer, Unit>) null, (Function2<? super Composer, ? super Integer, Unit>) null, (Function2<? super Composer, ? super Integer, Unit>) null, (Function2<? super Composer, ? super Integer, Unit>) null, false, (VisualTransformation) null, (KeyboardOptions) null, (KeyboardActions) null, true, 0, 0, (MutableInteractionSource) null, (Shape) null, (TextFieldColors) null, composer, 1572864, 12582912, 0, 8257464);
+            // FIX S12: pesan error validasi URL + preview URL ternormalisasi di bawah field URL.
+            String urlErrorEdit = ServiceTemplates.INSTANCE.validateUrl(strEditServiceDialog$lambda$385);
+            if (urlErrorEdit != null) {
+                TextKt.TextNvy7gAk(urlErrorEdit, null, MaterialTheme.INSTANCE.getColorScheme(composer, MaterialTheme.$stable).getError0d7_KjU(), null, 0L, null, null, null, 0L, null, null, 0L, TextOverflow.Companion.getEllipsisgIe3tQ8(), false, 1, 0, null, MaterialTheme.INSTANCE.getTypography(composer, MaterialTheme.$stable).getBodySmall(), composer, 0, 24960, 110586);
+            } else {
+                String normalizedEdit = ServiceTemplates.INSTANCE.normalizeUrl(strEditServiceDialog$lambda$385);
+                if (!StringsKt.isBlank((CharSequence) strEditServiceDialog$lambda$385) && !Intrinsics.areEqual(normalizedEdit, StringsKt.trim((CharSequence) strEditServiceDialog$lambda$385).toString())) {
+                    TextKt.TextNvy7gAk("Akan disimpan: " + normalizedEdit, null, MaterialTheme.INSTANCE.getColorScheme(composer, MaterialTheme.$stable).getOnSurfaceVariant0d7_KjU(), null, 0L, null, null, null, 0L, null, null, 0L, TextOverflow.Companion.getEllipsisgIe3tQ8(), false, 1, 0, null, MaterialTheme.INSTANCE.getTypography(composer, MaterialTheme.$stable).getBodySmall(), composer, 0, 24960, 110586);
+                }
+            }
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventEnd();
             }
@@ -9972,7 +9993,8 @@ public final class MainActivityKt {
             }
             Function0 function0 = (Function0) objRememberedValue;
             ComposerKt.sourceInformationMarkerEnd(composer2);
-            if (!StringsKt.isBlank(EditServiceDialog$lambda$379(mutableState)) && !StringsKt.isBlank(EditServiceDialog$lambda$385(mutableState2)) && !EditServiceDialog$lambda$415(mutableState11) && !EditServiceDialog$lambda$421(mutableState4)) {
+            // FIX S12: tombol Simpan nonaktif bila URL tidak valid (lihat validateUrl).
+            if (!StringsKt.isBlank(EditServiceDialog$lambda$379(mutableState)) && !StringsKt.isBlank(EditServiceDialog$lambda$385(mutableState2)) && ServiceTemplates.INSTANCE.validateUrl(EditServiceDialog$lambda$385(mutableState2)) == null && !EditServiceDialog$lambda$415(mutableState11) && !EditServiceDialog$lambda$421(mutableState4)) {
                 z = true;
             }
             ButtonKt.TextButton(function0, null, z, null, null, null, null, null, null, (Function3) ComposableLambdaKt.rememberComposableLambda(-1765224862, true, new Function3() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda124
