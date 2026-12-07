@@ -12,6 +12,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.ArrayList;
@@ -291,59 +292,101 @@ public final class FaviconFetcher {
         HttpURLConnection httpURLConnection = (HttpURLConnection) uRLConnectionOpenConnection;
         httpURLConnection.setConnectTimeout(TIMEOUT_MS);
         httpURLConnection.setReadTimeout(TIMEOUT_MS);
-        httpURLConnection.setInstanceFollowRedirects(true);
+        // FIX R1: redirect TIDAK lagi diikuti otomatis — downloadBytes()
+        // mengikutinya manual dengan pemeriksaan host/skema (lihat di bawah).
+        httpURLConnection.setInstanceFollowRedirects(false);
         httpURLConnection.setRequestProperty("User-Agent", ServiceCatalog.DESKTOP_UA);
         httpURLConnection.setRequestProperty("Accept", "*/*");
         return httpURLConnection;
     }
+
+    // FIX R1: redirect favicon diikuti manual maks. 5 hop — hanya bila host
+    // target sama dengan host saat ini (case-insensitive) ATAU skema target
+    // https. Skema lain (ftp:, file:, javascript:, data:, dsb.) dan hop
+    // ke-6 ditolak (return null). Koneksi perantara di-disconnect() sebelum
+    // membuka berikutnya. Batasan lama (2 MB, timeout 8 dtk, tanpa cookie,
+    // cleartext diblokir) tidak berubah.
+    private static final int MAX_REDIRECTS = 5;
 
     private final byte[] downloadBytes(String url) {
         // RECOVERY-FIX: runCatching (kotlin.Result) ditulis ulang sebagai try/catch biasa
         // (null bila gagal). Decompile menampilkan `disconnect(); throw th;` di dalam loop
         // baca dengan variabel `th` yang tidak terdefinisi (artefak JADX); abort saat
         // ukuran melewati 2 MB direkonstruksi sebagai return null.
+        String current = url;
         try {
-            HttpURLConnection httpURLConnectionOpen = open(url);
-            try {
-                int responseCode = httpURLConnectionOpen.getResponseCode();
-                if (200 <= responseCode && responseCode < 300) {
-                    InputStream inputStream = httpURLConnectionOpen.getInputStream();
-                    try {
-                        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                        byte[] bArr = new byte[16384];
-                        int i = 0;
-                        while (true) {
-                            int i2 = inputStream.read(bArr);
-                            if (i2 < 0) {
-                                byte[] byteArray = byteArrayOutputStream.toByteArray();
-                                CloseableKt.closeFinally(inputStream, null);
-                                httpURLConnectionOpen.disconnect();
-                                return byteArray;
-                            }
-                            i += i2;
-                            if (i > 2097152) {
-                                CloseableKt.closeFinally(inputStream, null);
-                                httpURLConnectionOpen.disconnect();
-                                return null;
-                            } else {
-                                byteArrayOutputStream.write(bArr, 0, i2);
-                            }
-                        }
-                    } catch (Throwable th) {
+            for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
+                HttpURLConnection httpURLConnectionOpen = open(current);
+                try {
+                    int responseCode = httpURLConnectionOpen.getResponseCode();
+                    if (200 <= responseCode && responseCode < 300) {
+                        InputStream inputStream = httpURLConnectionOpen.getInputStream();
                         try {
-                            throw th;
-                        } catch (Throwable th2) {
-                            CloseableKt.closeFinally(inputStream, th);
-                            throw th2;
+                            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                            byte[] bArr = new byte[16384];
+                            int i = 0;
+                            while (true) {
+                                int i2 = inputStream.read(bArr);
+                                if (i2 < 0) {
+                                    byte[] byteArray = byteArrayOutputStream.toByteArray();
+                                    CloseableKt.closeFinally(inputStream, null);
+                                    httpURLConnectionOpen.disconnect();
+                                    return byteArray;
+                                }
+                                i += i2;
+                                if (i > 2097152) {
+                                    CloseableKt.closeFinally(inputStream, null);
+                                    httpURLConnectionOpen.disconnect();
+                                    return null;
+                                } else {
+                                    byteArrayOutputStream.write(bArr, 0, i2);
+                                }
+                            }
+                        } catch (Throwable th) {
+                            try {
+                                throw th;
+                            } catch (Throwable th2) {
+                                CloseableKt.closeFinally(inputStream, th);
+                                throw th2;
+                            }
                         }
                     }
+                    if ((responseCode == 301 || responseCode == 302 || responseCode == 303 || responseCode == 307 || responseCode == 308) && hop < MAX_REDIRECTS) {
+                        String location = httpURLConnectionOpen.getHeaderField("Location");
+                        httpURLConnectionOpen.disconnect();
+                        if (location == null || location.length() == 0) {
+                            return null;
+                        }
+                        URL next;
+                        String currentHost;
+                        try {
+                            next = new URL(new URL(current), location);
+                            currentHost = new URL(current).getHost();
+                        } catch (MalformedURLException e) {
+                            return null;
+                        }
+                        String scheme = next.getProtocol();
+                        if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) {
+                            return null;
+                        }
+                        String nextHost = next.getHost();
+                        if (nextHost == null || currentHost == null) {
+                            return null;
+                        }
+                        if (!"https".equalsIgnoreCase(scheme) && !nextHost.equalsIgnoreCase(currentHost)) {
+                            return null;
+                        }
+                        current = next.toString();
+                        continue;
+                    }
+                    httpURLConnectionOpen.disconnect();
+                    return null;
+                } catch (Throwable th3) {
+                    httpURLConnectionOpen.disconnect();
+                    throw th3;
                 }
-                httpURLConnectionOpen.disconnect();
-                return null;
-            } catch (Throwable th3) {
-                httpURLConnectionOpen.disconnect();
-                throw th3;
             }
+            return null;
         } catch (Throwable th4) {
             return null;
         }
