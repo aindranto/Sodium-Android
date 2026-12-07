@@ -5860,7 +5860,8 @@ public final class MainActivityKt {
             while (it.hasNext()) {
                 final long jLongValue = ((Number) it.next()).longValue();
                 final boolean z = jLongValue == j;
-                Modifier modifierM229backgroundbw27NRU$default = BackgroundKt.backgroundbw27NRU$default(ClipKt.clip(SizeKt.size3ABfNKs(Modifier.Companion, Dp.constructorimpl(40.0f)), RoundedCornerShapeKt.getCircleShape()), ColorKt.Color(jLongValue), null, 2, null);
+                // FIX R10: swatch 40dp di bawah standar sentuh 48dp.
+                Modifier modifierM229backgroundbw27NRU$default = BackgroundKt.backgroundbw27NRU$default(ClipKt.clip(SizeKt.size3ABfNKs(Modifier.Companion, Dp.constructorimpl(48.0f)), RoundedCornerShapeKt.getCircleShape()), ColorKt.Color(jLongValue), null, 2, null);
                 if (z) {
                     fM7182constructorimpl = Dp.constructorimpl(3.0f);
                     composer.startReplaceGroup(935003559);
