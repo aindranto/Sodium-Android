@@ -57,6 +57,11 @@ public final class WebViewPoolManager {
     private final List<String> mru;
     private final SnapshotStateMap<String, ServiceRuntime> runtimes;
     private final SimpleDateFormat timeFmt;
+    // FIX S9: pola badge unread — hanya "(N) " di AWAL judul dengan N
+    // 1-4 digit (<= 9999). Pola lama "\((\d+)\)" cocok di mana saja di judul
+    // ("Lagu (2024)" terbaca 2024 pesan) dan tanpa batas (overflow
+    // menghapus badge). Dipakai juga oleh stripUnreadPrefix() di bawah.
+    private static final String UNREAD_PREFIX_PATTERN = "^\\((\\d{1,4})\\)(\\s|$)";
     private final Regex unreadRegex;
     private final Map<String, WebView> webViews;
 
@@ -73,7 +78,7 @@ public final class WebViewPoolManager {
         this.webViews = new LinkedHashMap();
         this.mru = new ArrayList();
         this.timeFmt = new SimpleDateFormat("HH:mm:ss", Locale.US);
-        this.unreadRegex = new Regex("\\((\\d+)\\)");
+        this.unreadRegex = new Regex(UNREAD_PREFIX_PATTERN);
         for (ServiceDef serviceDef : ServiceCatalog.INSTANCE.getServices()) {
             this.runtimes.put(serviceDef.getId(), new ServiceRuntime(serviceDef));
         }
@@ -344,13 +349,29 @@ public final class WebViewPoolManager {
                 MatchResult matchResultFind$default;
                 List<String> groupValues;
                 String str;
+                // FIX S9: judul tanpa pola "(N) " di awal (mis. "Lagu (2024)")
+                // TIDAK mengubah badge — nilai unread terakhir dipertahankan,
+                // bukan dihapus. Dulu setUnread(null) di sini menghapus badge
+                // begitu saja, dan angka tahun terbaca sebagai jumlah pesan.
+                // Pengecualian: bila judul baru sama persis dengan judul lama
+                // sesudah prefiks dilepas (mis. "(3) WhatsApp" -> "WhatsApp"),
+                // itu berarti pesan sudah dibaca — badge dihapus. Tanpa ini
+                // badge tidak pernah hilang setelah dibaca.
+                String prevTitle = rt.getTitle();
                 rt.setTitle(title);
                 ServiceRuntime serviceRuntime = rt;
                 Integer intOrNull = null;
+                boolean matched = false;
                 if (title != null && (matchResultFind$default = Regex.find$default(WebViewPoolManager.this.unreadRegex, title, 0, 2, null)) != null && (groupValues = matchResultFind$default.getGroupValues()) != null && (str = groupValues.get(1)) != null) {
                     intOrNull = StringsKt.toIntOrNull(str);
+                    matched = intOrNull != null && intOrNull.intValue() <= 9999;
                 }
-                serviceRuntime.setUnread(intOrNull);
+                if (matched) {
+                    serviceRuntime.setUnread(intOrNull);
+                } else if (prevTitle != null && title != null && serviceRuntime.getUnread() != null
+                        && title.equals(stripUnreadPrefix(prevTitle))) {
+                    serviceRuntime.setUnread(null);
+                }
                 WebViewPoolManager webViewPoolManager = WebViewPoolManager.this;
                 String name = def.getName();
                 Integer unread = rt.getUnread();
@@ -361,6 +382,18 @@ public final class WebViewPoolManager {
             }
         });
         return webView;
+    }
+
+    // FIX S9: lepas prefiks "(N) " di awal judul; bila tidak ada prefiks,
+    // kembalikan judul apa adanya. Dipakai onReceivedTitle untuk membedakan
+    // "pesan dibaca" (judul kehilangan prefiks) dari "judul tidak pernah
+    // punya prefiks" (mis. judul video YouTube).
+    private static final String stripUnreadPrefix(String title) {
+        if (title == null) {
+            return null;
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile(UNREAD_PREFIX_PATTERN).matcher(title);
+        return matcher.find() ? title.substring(matcher.end()) : title;
     }
 
     private static final String isInitialUrl$host(String str) {

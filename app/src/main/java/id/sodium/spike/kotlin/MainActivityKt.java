@@ -4569,7 +4569,9 @@ public final class MainActivityKt {
             }
             sb.append(z3 ? ", hidup" : ", tidur");
             if (unread != null) {
-                sb.append(", " + unread + " belum dibaca");
+                // FIX S9: samakan dengan badge visual (99+) agar TalkBack
+                // tidak membacakan angka mentah yang menyesatkan.
+                sb.append(", " + (unread.intValue() > 99 ? "99+" : unread.toString()) + " belum dibaca");
             }
             if (z) {
                 sb.append(", sedang aktif");
