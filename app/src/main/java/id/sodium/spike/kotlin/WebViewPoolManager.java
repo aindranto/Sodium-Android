@@ -22,6 +22,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import androidx.webkit.WebViewCompat;
 import androidx.compose.runtime.SnapshotStateKt;
 import androidx.compose.runtime.snapshots.SnapshotStateList;
 import androidx.compose.runtime.snapshots.SnapshotStateMap;
@@ -351,9 +352,43 @@ public final class WebViewPoolManager {
         }
     }
 
+    // FIX T2: kaitkan WebView baru ke profil layanan itu sendiri — isolasi
+    // sesi sungguhan. Dipanggil tepat setelah new WebView(...), sebelum
+    // WebView memuat konten apa pun (setProfile melempar bila dipanggil
+    // setelah load). Profil baru mulai kosong: sesi lama ada di profil
+    // default dan tidak pindah — pengguna harus login ulang sekali ke
+    // tiap layanan setelah update ini (dicatat di log bila profil baru
+    // dibuat). Bila MULTI_PROFILE tidak didukung atau gagal, WebView
+    // memakai profil default bersama dan itu dicatat jujur di log —
+    // tidak pernah diklaim terisolasi bila tidak terjadi.
+    private final void applyServiceProfile(WebView webView, ServiceDef def) {
+        String profileName = ServiceProfilePolicy.profileNameFor(def.getId());
+        if (profileName == null) {
+            log("profil", def.getName() + ": ID layanan tidak valid — memakai profil default bersama, sesi TIDAK terisolasi.");
+            return;
+        }
+        if (!ServiceProfilePolicy.isMultiProfileSupported()) {
+            log("profil", def.getName() + ": MULTI_PROFILE tidak didukung perangkat ini — memakai profil default bersama, sesi TIDAK terisolasi.");
+            return;
+        }
+        try {
+            boolean isNew = ServiceProfilePolicy.getProfileFor(def.getId()) == null;
+            ServiceProfilePolicy.getOrCreateProfileFor(def.getId());
+            WebViewCompat.setProfile(webView, profileName);
+            if (isNew) {
+                log("profil", def.getName() + ": profil terisolasi baru \"" + profileName + "\" dibuat — sesi lama ada di profil default, login ulang diperlukan sekali.");
+            } else {
+                log("profil", def.getName() + ": memakai profil terisolasi \"" + profileName + "\" — cookie/storage terpisah dari layanan lain.");
+            }
+        } catch (Throwable t) {
+            log("profil", def.getName() + ": isolasi profil GAGAL (" + t.getClass().getSimpleName() + ") — memakai profil default bersama, sesi TIDAK terisolasi.");
+        }
+    }
+
     private final WebView createWebView(final ServiceRuntime rt) {
         final ServiceDef def = rt.getDef();
         WebView webView = new WebView(this.appContext);
+        applyServiceProfile(webView, def);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);

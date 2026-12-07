@@ -53,7 +53,7 @@ final class MainActivityKt$DiagnosticsScreen$1$1 extends SuspendLambda implement
             throw new IllegalStateException("call to 'resume' before 'invoke' with coroutine");
         }
         ResultKt.throwOnFailure(obj);
-        this.$report$delegate.setValue(Diagnostics.INSTANCE.collect(this.$context));
+        this.$report$delegate.setValue(Diagnostics.INSTANCE.collect(this.$context, this.$pool));
         WebViewPoolManager webViewPoolManager = this.$pool;
         Diagnostics.Report reportDiagnosticsScreen$lambda$639 = MainActivityKt.DiagnosticsScreen$lambda$639(this.$report$delegate);
         webViewPoolManager.log("diag", "Diagnostik dibaca: " + (reportDiagnosticsScreen$lambda$639 != null ? reportDiagnosticsScreen$lambda$639.getWebViewPackageLine() : null));

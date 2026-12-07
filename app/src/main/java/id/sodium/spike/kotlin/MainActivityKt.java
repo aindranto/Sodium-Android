@@ -13567,7 +13567,7 @@ public final class MainActivityKt {
                 if (zIsEmpty) {
                     obj = "(belum ada profil)";
                 }
-                TextKt.TextNvy7gAk("Profil Multi-Profile yang ada: " + obj, null, 0L, null, 0L, null, null, null, 0L, null, null, 0L, 0, false, 0, 0, null, null, composer, 0, 0, 262142);
+                TextKt.TextNvy7gAk("Profil tiap layanan: " + obj, null, 0L, null, 0L, null, null, null, 0L, null, null, 0L, 0, false, 0, 0, null, null, composer, 0, 0, 262142);
                 composer.endReplaceGroup();
             } else if (report.getProfileError() != null) {
                 composer.startReplaceGroup(1826724128);

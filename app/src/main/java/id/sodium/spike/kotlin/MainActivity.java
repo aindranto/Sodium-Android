@@ -35,7 +35,9 @@ import androidx.compose.runtime.snapshots.SnapshotStateList;
 import androidx.compose.ui.Modifier;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.webkit.Profile;
 import androidx.webkit.ProxyConfig;
+import androidx.webkit.WebViewCompat;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -249,6 +251,15 @@ public final class MainActivity extends ComponentActivity {
         }
         if (this.migratedFromLegacy) {
             getPool().log("migrasi", "Layanan bawaan 0.2.0 dikonversi menjadi data pengguna (id sama persis, sesi di storage WebView yang sama — login dipertahankan).");
+        }
+        // FIX T2: isolasi sesi aktif — tiap layanan memakai profil WebView
+        // sendiri. Sesi dari versi lama ada di profil default dan tidak
+        // pindah — pengguna harus login ulang sekali ke tiap layanan
+        // setelah update ini. Dicatat di log Diagnostik supaya jelas.
+        if (ServiceProfilePolicy.isMultiProfileSupported()) {
+            getPool().log("profil", "Isolasi sesi aktif: tiap layanan memakai profil sendiri — sesi versi lama ada di profil default, login ulang diperlukan sekali per layanan.");
+        } else {
+            getPool().log("profil", "Isolasi sesi TIDAK aktif: perangkat ini tidak mendukung MULTI_PROFILE — semua layanan berbagi profil default.");
         }
         ComponentActivityKt.setContent$default(this, null, (Function2) ComposableLambdaKt.composableLambdaInstance(1953408983, true, new Function2() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda9
             @Override // kotlin.jvm.functions.Function2
@@ -1000,8 +1011,18 @@ public final class MainActivity extends ComponentActivity {
         // menemukannya lagi, jadi tidak ada destroy ganda.
         pool.removeService(def.getId());
         WipeResult wipeResult = null;
+        // FIX T2: hapus profil layanan bila ada — sesi terisolasi ikut
+        // terhapus bersama profilnya. Dilakukan SETELAH wipe (wipe butuh
+        // profilnya) dan HANYA bila wipe diminta: tanpa wipe, sesi memang
+        // sengaja dipertahankan (I1). Bila profil gagal dihapus, datanya
+        // sudah dibersihkan wipe di atas.
         if (wipeData) {
             wipeResult = wipeOriginData(def);
+            if (ServiceProfilePolicy.deleteProfileFor(def.getId())) {
+                getPool().log("profil", "Profil " + def.getName() + " dihapus bersama layanannya.");
+            } else if (ServiceProfilePolicy.isMultiProfileSupported()) {
+                getPool().log("profil", "Profil " + def.getName() + " tidak bisa dihapus (tidak ada / gagal) — datanya sudah dibersihkan wipe di atas.");
+            }
         }
         // FIX R3: periksa hasil hapus ikon — nama tidak aman atau hapus gagal dicatat di log.
         if (!ServiceIconStore.INSTANCE.delete(this, def.getIconImage())) {
@@ -1107,34 +1128,23 @@ public final class MainActivity extends ComponentActivity {
         String[] origins = ServiceOriginPolicy.wipeOriginsFor(def);
         StringBuilder problems = new StringBuilder();
         StringBuilder done = new StringBuilder();
-        CookieManager cookieManager = CookieManager.getInstance();
-        for (int i = 0; i < origins.length; i++) {
-            String origin = origins[i];
-            try {
-                WebStorage.getInstance().deleteOrigin(origin);
-                done.append("storage ").append(origin).append("; ");
-            } catch (Throwable t) {
-                problems.append("storage ").append(origin).append(" gagal (").append(t.getClass().getSimpleName()).append("); ");
-            }
-            try {
-                // Origin pertama adalah origin layanan itu sendiri — pakai URL
-                // layanan lengkap supaya cookie dengan Path dalam (mis. /app)
-                // ikut terlihat oleh getCookie(); origin autentikasi pakai "/".
-                String cookieUrl = i == 0 ? def.getUrl() : origin + "/";
-                int expired = expireCookiesForOrigin(cookieManager, cookieUrl);
-                done.append(expired).append(" cookie di-expire di ").append(origin).append("; ");
-            } catch (Throwable t) {
-                problems.append("cookie ").append(origin).append(" gagal (").append(t.getClass().getSimpleName()).append("); ");
-            }
+        // FIX T2: wipe menargetkan profil layanan itu sendiri, bukan profil
+        // default. CookieManager/WebStorage global adalah milik profil
+        // default — setelah isolasi, sesi layanan hidup di profilnya
+        // sendiri, jadi wipe global tidak akan menyentuh apa pun.
+        Profile serviceProfile = ServiceProfilePolicy.getProfileFor(def.getId());
+        if (serviceProfile != null) {
+            wipeOriginsInManagers(serviceProfile.getCookieManager(), serviceProfile.getWebStorage(), def, origins, problems, done, "profil " + ServiceProfilePolicy.profileNameFor(def.getId()));
+        } else if (ServiceProfilePolicy.isMultiProfileSupported()) {
+            done.append("profil layanan belum pernah dibuat — tidak ada cookie/storage profil untuk dihapus; ");
         }
+        // Sesi lama (sebelum isolasi) hidup di profil default — bersihkan
+        // origin layanan itu juga di sana. Bila MULTI_PROFILE tidak
+        // didukung, inilah jalur UTAMA (sesi memang di profil default).
+        wipeOriginsInManagers(CookieManager.getInstance(), WebStorage.getInstance(), def, origins, problems, done, ServiceProfilePolicy.isMultiProfileSupported() ? "profil default (sesi lama)" : "profil default");
         try {
-            cookieManager.flush();
-        } catch (Throwable t) {
-            problems.append("flush cookie gagal (").append(t.getClass().getSimpleName()).append("); ");
-        }
-        try {
-            if (clearAppCache()) {
-                done.append("cache aplikasi dibersihkan; ");
+            if (clearAppCacheForProfile(def.getId())) {
+                done.append("cache dibersihkan; ");
             } else {
                 problems.append("cache tidak bisa dibersihkan (tidak ada WebView); ");
             }
@@ -1146,6 +1156,38 @@ public final class MainActivity extends ComponentActivity {
             return WipeResult.ok(done.toString());
         }
         return WipeResult.incomplete(problems.toString() + " | yang berhasil: " + done.toString());
+    }
+
+    // FIX T2: satu putaran wipe untuk sepasang CookieManager/WebStorage —
+    // dipakai dua kali oleh wipeOriginData: sekali untuk profil layanan,
+    // sekali untuk profil default (sesi lama). Dipindah dari badan
+    // wipeOriginData tanpa mengubah perilaku per-origin (deleteOrigin +
+    // expire cookie per path + flush).
+    private static void wipeOriginsInManagers(CookieManager cookieManager, WebStorage webStorage, ServiceDef def, String[] origins, StringBuilder problems, StringBuilder done, String label) {
+        for (int i = 0; i < origins.length; i++) {
+            String origin = origins[i];
+            try {
+                webStorage.deleteOrigin(origin);
+                done.append("storage ").append(origin).append(" di ").append(label).append("; ");
+            } catch (Throwable t) {
+                problems.append("storage ").append(origin).append(" di ").append(label).append(" gagal (").append(t.getClass().getSimpleName()).append("); ");
+            }
+            try {
+                // Origin pertama adalah origin layanan itu sendiri — pakai URL
+                // layanan lengkap supaya cookie dengan Path dalam (mis. /app)
+                // ikut terlihat oleh getCookie(); origin autentikasi pakai "/".
+                String cookieUrl = i == 0 ? def.getUrl() : origin + "/";
+                int expired = expireCookiesForOrigin(cookieManager, cookieUrl);
+                done.append(expired).append(" cookie di-expire di ").append(origin).append(" (").append(label).append("); ");
+            } catch (Throwable t) {
+                problems.append("cookie ").append(origin).append(" di ").append(label).append(" gagal (").append(t.getClass().getSimpleName()).append("); ");
+            }
+        }
+        try {
+            cookieManager.flush();
+        } catch (Throwable t) {
+            problems.append("flush cookie di ").append(label).append(" gagal (").append(t.getClass().getSimpleName()).append("); ");
+        }
     }
 
     // Expire semua cookie yang terlihat untuk cookieUrl — bukan hanya Path=/:
@@ -1223,6 +1265,35 @@ public final class MainActivity extends ComponentActivity {
                 webView.destroy();
             }
         }
+    }
+
+    // FIX T2: bersihkan cache untuk PROFIL layanan itu — cache HTTP hidup
+    // di direktori data profil, jadi clearCache pada WebView profil lain
+    // tidak membersihkan cache profil ini. Pakai WebView sementara yang
+    // dikaitkan ke profil layanan (dibuat lalu di-destroy; tidak pernah
+    // memuat konten). Bila MULTI_PROFILE tidak didukung, pakai jalur lama
+    // (clearAppCache) karena cache memang di profil default.
+    // Batasan yang disadari: perilaku clearCache per-profil tidak bisa
+    // dipastikan tanpa perangkat — dokumentasi Android menyebut cache
+    // "per-aplikasi", tetapi Chromium menyimpan cache per profil.
+    private final boolean clearAppCacheForProfile(String serviceId) {
+        String profileName = ServiceProfilePolicy.profileNameFor(serviceId);
+        if (profileName != null && ServiceProfilePolicy.isMultiProfileSupported()) {
+            WebView temp = null;
+            try {
+                temp = new WebView(this);
+                WebViewCompat.setProfile(temp, profileName);
+                temp.clearCache(true);
+                return true;
+            } catch (Throwable t) {
+                getPool().log("layanan", "Cache profil " + profileName + " gagal dibersihkan (" + t.getClass().getSimpleName() + ") — coba jalur cache aplikasi.");
+            } finally {
+                if (temp != null) {
+                    temp.destroy();
+                }
+            }
+        }
+        return clearAppCache();
     }
 
     private final void rebuildPool() {

@@ -9,6 +9,8 @@ package id.sodium.spike.kotlin;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.os.Build;
+import android.webkit.WebView;
+import androidx.webkit.Profile;
 import androidx.webkit.ProfileStore;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
@@ -158,6 +160,16 @@ public final class Diagnostics {
     }
 
     public final Report collect(Context context) {
+        return collect(context, null);
+    }
+
+    // FIX T2: varian dengan pool — daftar profil yang dilaporkan adalah
+    // profil yang BENAR-BENAR dipakai tiap layanan (bukan sekadar daftar
+    // mentah ProfileStore yang dulu menyesatkan: dukungan MULTI_PROFILE
+    // ditampilkan seolah-olah isolasi ada, padahal tidak ada layanan yang
+    // memakai profil). Tanpa pool, perilaku lama dipertahankan (daftar
+    // mentah store) supaya pemanggil lama tidak berubah.
+    public final Report collect(Context context, WebViewPoolManager pool) {
         // RECOVERY-FIX: jadx menaruh loop pengecekan fitur SEBELUM arrayList/it
         // di-assign (definite-assignment error di javac). Ditulis ulang dengan
         // urutan benar; semantik sama: cek tiap fitur, cari MULTI_PROFILE,
@@ -187,7 +199,9 @@ public final class Diagnostics {
         }
         List<String> profileNames = null;
         String profileError = null;
-        if (multiProfileSupported != null && multiProfileSupported.booleanValue()) {
+        if (pool != null) {
+            profileNames = serviceProfileLines(pool, multiProfileSupported);
+        } else if (multiProfileSupported != null && multiProfileSupported.booleanValue()) {
             try {
                 List<String> allProfileNames = ProfileStore.getInstance().getAllProfileNames();
                 Intrinsics.checkNotNullExpressionValue(allProfileNames, "getAllProfileNames(...)");
@@ -203,5 +217,73 @@ public final class Diagnostics {
                 ? currentWebViewPackage.packageName + " versi " + currentWebViewPackage.versionName
                 : "tidak diketahui";
         return new Report(deviceLine, androidLine, webViewPackageLine, featureResults, profileNames, profileError);
+    }
+
+    // FIX T2: satu baris per layanan: "<nama> → <profil>" — profil yang
+    // benar-benar dipakai (dibaca dari WebView hidup bila ada) atau yang
+    // akan dipakai (nama dari kebijakan, ditandai "(belum dibuat)" bila
+    // belum ada di store). Bila MULTI_PROFILE tidak didukung, semua
+    // layanan berbagi profil default — ditulis jujur, bukan disembunyikan.
+    // Profil di store yang tidak dipakai layanan mana pun (mis. sisa
+    // layanan yang dihapus dan profilnya gagal dihapus) ikut dicantumkan.
+    private static List<String> serviceProfileLines(WebViewPoolManager pool, Boolean multiProfileSupported) {
+        ArrayList<String> lines = new ArrayList<>();
+        if (multiProfileSupported == null || !multiProfileSupported.booleanValue()) {
+            for (ServiceRuntime rt : pool.getRuntimes().values()) {
+                lines.add(rt.getDef().getName() + " → profil default (tidak terisolasi)");
+            }
+            return lines;
+        }
+        List<String> storeNames = null;
+        try {
+            storeNames = ProfileStore.getInstance().getAllProfileNames();
+        } catch (Throwable unused) {
+            storeNames = null;
+        }
+        for (ServiceRuntime rt : pool.getRuntimes().values()) {
+            ServiceDef def = rt.getDef();
+            String profileName = ServiceProfilePolicy.profileNameFor(def.getId());
+            if (profileName == null) {
+                lines.add(def.getName() + " → profil default (ID tidak valid)");
+                continue;
+            }
+            // WebView hidup: baca profil yang benar-benar dipakai.
+            String actual = null;
+            try {
+                WebView webView = pool.webViewOf(def.getId());
+                if (webView != null) {
+                    Profile profile = WebViewCompat.getProfile(webView);
+                    if (profile != null) {
+                        actual = profile.getName();
+                    }
+                }
+            } catch (Throwable unused) {
+                actual = null;
+            }
+            String shown = actual != null ? actual : profileName;
+            String suffix = "";
+            if (actual == null && (storeNames == null || !storeNames.contains(profileName))) {
+                suffix = " (belum dibuat)";
+            }
+            lines.add(def.getName() + " → " + shown + suffix);
+        }
+        if (storeNames != null) {
+            for (String name : storeNames) {
+                if (Profile.DEFAULT_PROFILE_NAME.equals(name)) {
+                    continue;
+                }
+                boolean used = false;
+                for (ServiceRuntime rt : pool.getRuntimes().values()) {
+                    if (name.equals(ServiceProfilePolicy.profileNameFor(rt.getDef().getId()))) {
+                        used = true;
+                        break;
+                    }
+                }
+                if (!used) {
+                    lines.add(name + " (tidak dipakai layanan mana pun)");
+                }
+            }
+        }
+        return lines;
     }
 }
