@@ -945,7 +945,10 @@ public final class MainActivity extends ComponentActivity {
         if (wipeData) {
             wipeResult = wipeOriginData(def);
         }
-        ServiceIconStore.INSTANCE.delete(this, def.getIconImage());
+        // FIX R3: periksa hasil hapus ikon — nama tidak aman atau hapus gagal dicatat di log.
+        if (!ServiceIconStore.INSTANCE.delete(this, def.getIconImage())) {
+            getPool().log("layanan", "Ikon layanan " + def.getName() + " tidak bisa dihapus (nama file tidak aman atau penghapusan gagal)");
+        }
         CollectionsKt.removeAll((List) ServiceCatalog.INSTANCE.getServices(), new Function1() { // from class: id.sodium.spike.kotlin.MainActivity$$ExternalSyntheticLambda10
             @Override // kotlin.jvm.functions.Function1
             public final Object invoke(Object obj) {

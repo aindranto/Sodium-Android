@@ -48,9 +48,33 @@ public final class ServiceIconStore {
         return new File(context.getFilesDir(), DIR_NAME);
     }
 
+    /** FIX R3: nama file ikon yang aman — dipakai file()/load()/delete()
+     * dan ServiceStore saat memuat iconImage dari prefs. Nama sah dari
+     * persist() ("icon_" + id tersanitasi + "_" + timestamp + ".png")
+     * selalu lolos aturan ini. */
+    public static boolean isSafeIconName(String name) {
+        if (name == null || name.length() == 0) {
+            return false;
+        }
+        if (!name.startsWith("icon_")) {
+            return false;
+        }
+        if (name.contains("/") || name.contains("\\") || name.contains("..") || name.indexOf(0) >= 0) {
+            return false;
+        }
+        return true;
+    }
+
+    /** FIX R3: nama tidak aman (traversal) ditolak — mengembalikan null;
+     * pemanggil WAJIB null-check. Sebelumnya new File(dir, name) tanpa
+     * sanitasi, sehingga iconImage dari prefs yang diutak-atik (mis.
+     * "../../databases/...") bisa menunjuk file di luar service_icons/. */
     public final File file(Context context, String name) {
         Intrinsics.checkNotNullParameter(context, "context");
         Intrinsics.checkNotNullParameter(name, "name");
+        if (!isSafeIconName(name)) {
+            return null;
+        }
         return new File(dir(context), name);
     }
 
@@ -77,7 +101,11 @@ public final class ServiceIconStore {
         Object objM7654constructorimpl;
         Intrinsics.checkNotNullParameter(context, "context");
         Intrinsics.checkNotNullParameter(name, "name");
+        // FIX R3: nama tidak aman → null (jatuh ke ikon huruf, perilaku lama).
         File file = file(context, name);
+        if (file == null) {
+            return null;
+        }
         if (!file.exists()) {
             return null;
         }
@@ -130,15 +158,28 @@ public final class ServiceIconStore {
         }
     }
 
-    public final void delete(Context context, final String name) {
+    /** FIX R3: mengembalikan boolean — true bila tidak ada file atau
+     * berhasil dihapus, false bila penghapusan gagal padahal file ada, atau
+     * bila nama tidak aman (file tidak dihapus; pemanggil mencatatnya). */
+    public final boolean delete(Context context, final String name) {
         Intrinsics.checkNotNullParameter(context, "context");
         String str = name;
         if (str == null || StringsKt.isBlank(str)) {
-            return;
+            return true;
         }
+        File target = file(context, name);
+        if (target == null) {
+            return false;
+        }
+        boolean deleted;
         try {
-            file(context, name).delete();
+            if (!target.exists()) {
+                deleted = true;
+            } else {
+                deleted = target.delete();
+            }
         } catch (Throwable th) {
+            deleted = false;
         }
         Map<String, Bitmap> cache2 = cache;
         Intrinsics.checkNotNullExpressionValue(cache2, "cache");
@@ -150,6 +191,7 @@ public final class ServiceIconStore {
                 }
             });
         }
+        return deleted;
     }
 
     static final boolean delete$lambda$6$lambda$5(String str, String str2) {

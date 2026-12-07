@@ -168,6 +168,10 @@ public final class ServiceStore {
                     String iconImage = obj.optString("iconImage", "");
                     if (iconImage.length() == 0) {
                         iconImage = null;
+                    } else if (!ServiceIconStore.isSafeIconName(iconImage)) {
+                        // FIX R3: nama file ikon tidak aman (traversal via
+                        // prefs) — buang ikonnya, layanannya tetap dipertahankan.
+                        iconImage = null;
                     }
                     ServiceDef def = new ServiceDef(id, name, shortName, accountLabel, url, desktopUa, monogram, tileColor, iconMode, iconText, iconImage, obj.optLong("iconColor", 4280097558L), RangesKt.coerceIn(obj.optInt("iconHue", 0), 0, 359), obj.optBoolean("enabled", true));
                     // FIX S3: tegakkan ID unik saat load. Restore berisi ID
