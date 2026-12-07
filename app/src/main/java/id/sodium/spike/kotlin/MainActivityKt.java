@@ -829,10 +829,14 @@ public final class MainActivityKt {
             ComposerKt.sourceInformationMarkerEnd(composer3);
             Unit unit = Unit.INSTANCE;
             ComposerKt.sourceInformationMarkerStart(composer3, -1451514044, "CC(remember):MainActivity.kt#9igjgp");
-            MainActivityKt$SpikeApp$3$1 mainActivityKt$SpikeApp$3$1RememberedValue = (MainActivityKt$SpikeApp$3$1) composer3.rememberedValue();
-            if (mainActivityKt$SpikeApp$3$1RememberedValue == Composer.Companion.getEmpty()) {
+            // FIX: cast rememberedValue() sebelum cek Empty crash di komposisi pertama (slot masih Empty). Ambil sebagai Object dulu, cast setelah cek Empty.
+            Object objRememberedValueFixSpike3 = composer3.rememberedValue();
+            MainActivityKt$SpikeApp$3$1 mainActivityKt$SpikeApp$3$1RememberedValue;
+            if (objRememberedValueFixSpike3 == Composer.Companion.getEmpty()) {
                 mainActivityKt$SpikeApp$3$1RememberedValue = new MainActivityKt$SpikeApp$3$1(mutableLongState, null);
                 composer3.updateRememberedValue(mainActivityKt$SpikeApp$3$1RememberedValue);
+            } else {
+                mainActivityKt$SpikeApp$3$1RememberedValue = (MainActivityKt$SpikeApp$3$1) objRememberedValueFixSpike3;
             }
             ComposerKt.sourceInformationMarkerEnd(composer3);
             char c2 = 6;
@@ -844,8 +848,10 @@ public final class MainActivityKt {
             // RECOVERY-FIX: jadx menghilangkan deklarasi "r26" (flag dirty kedua SpikeApp, turunan i3); dipulihkan sebagai i10 (paralel i8 dari i2).
             // RECOVERY-FIX: jadx menghilangkan deklarasi "r34"; dari bytecode DEX (SpikeApp, changedInstance ke-4 blok remember $4$1) terbukti r34 = `set` (Collections.newSetFromMap(new WeakHashMap()), baris 739).
             boolean zChangedInstance = (i11 == 4 || ((i8 & 8) != 0 && composer3.changedInstance(webViewPoolManager))) | ((i10 & 896) == 256) | composer3.changedInstance(frameLayout) | composer3.changedInstance(set);
-            MainActivityKt$SpikeApp$4$1 mainActivityKt$SpikeApp$4$1RememberedValue = (MainActivityKt$SpikeApp$4$1) composer3.rememberedValue();
-            if (zChangedInstance || mainActivityKt$SpikeApp$4$1RememberedValue == Composer.Companion.getEmpty()) {
+            // FIX: sama — cast setelah cek Empty.
+            Object objRememberedValueFixSpike4 = composer3.rememberedValue();
+            MainActivityKt$SpikeApp$4$1 mainActivityKt$SpikeApp$4$1RememberedValue;
+            if (zChangedInstance || objRememberedValueFixSpike4 == Composer.Companion.getEmpty()) {
                 str3 = "CC(remember):MainActivity.kt#9igjgp";
                 MainActivityKt$SpikeApp$4$1 mainActivityKt$SpikeApp$4$1 = new MainActivityKt$SpikeApp$4$1(webViewPoolManager, function4, frameLayout, mutableState10, mutableState, snapshotStateMap3, snapshotStateMap4, set, null);
                 snapshotStateMap = snapshotStateMap3;
@@ -854,6 +860,7 @@ public final class MainActivityKt {
                 mainActivityKt$SpikeApp$4$1RememberedValue = mainActivityKt$SpikeApp$4$1;
                 composer3.updateRememberedValue(mainActivityKt$SpikeApp$4$1RememberedValue);
             } else {
+                mainActivityKt$SpikeApp$4$1RememberedValue = (MainActivityKt$SpikeApp$4$1) objRememberedValueFixSpike4;
                 mutableState2 = mutableState10;
                 str3 = "CC(remember):MainActivity.kt#9igjgp";
                 snapshotStateMap2 = snapshotStateMap4;
@@ -2810,20 +2817,28 @@ public final class MainActivityKt {
             Boolean boolValueOf = Boolean.valueOf(z);
             ComposerKt.sourceInformationMarkerStart(composerStartRestartGroup, -1294471854, "CC(remember):MainActivity.kt#9igjgp");
             boolean z2 = (57344 & i4) == 16384;
-            MainActivityKt$FloatingLogoButton$1$1 mainActivityKt$FloatingLogoButton$1$1RememberedValue = (MainActivityKt$FloatingLogoButton$1$1) composerStartRestartGroup.rememberedValue();
-            if (z2 || mainActivityKt$FloatingLogoButton$1$1RememberedValue == Composer.Companion.getEmpty()) {
+            // FIX: cast rememberedValue() sebelum cek Empty crash di komposisi pertama — ambil sebagai Object dulu.
+            Object objRememberedValueFixFlb1 = composerStartRestartGroup.rememberedValue();
+            MainActivityKt$FloatingLogoButton$1$1 mainActivityKt$FloatingLogoButton$1$1RememberedValue;
+            if (z2 || objRememberedValueFixFlb1 == Composer.Companion.getEmpty()) {
                 mainActivityKt$FloatingLogoButton$1$1RememberedValue = new MainActivityKt$FloatingLogoButton$1$1(z, mutableState, null);
                 composerStartRestartGroup.updateRememberedValue(mainActivityKt$FloatingLogoButton$1$1RememberedValue);
+            } else {
+                mainActivityKt$FloatingLogoButton$1$1RememberedValue = (MainActivityKt$FloatingLogoButton$1$1) objRememberedValueFixFlb1;
             }
             ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
             EffectsKt.LaunchedEffect(lValueOf, boolValueOf, (Function2) mainActivityKt$FloatingLogoButton$1$1RememberedValue, composerStartRestartGroup, (i4 >> 9) & 112);
             Integer numValueOf = Integer.valueOf(i);
             ComposerKt.sourceInformationMarkerStart(composerStartRestartGroup, -1294465011, "CC(remember):MainActivity.kt#9igjgp");
             boolean z3 = (i4 & 896) == 256;
-            MainActivityKt$FloatingLogoButton$2$1 mainActivityKt$FloatingLogoButton$2$1RememberedValue = (MainActivityKt$FloatingLogoButton$2$1) composerStartRestartGroup.rememberedValue();
-            if (z3 || mainActivityKt$FloatingLogoButton$2$1RememberedValue == Composer.Companion.getEmpty()) {
+            // FIX: cast rememberedValue() sebelum cek Empty crash di komposisi pertama — ambil sebagai Object dulu.
+            Object objRememberedValueFixFlb2 = composerStartRestartGroup.rememberedValue();
+            MainActivityKt$FloatingLogoButton$2$1 mainActivityKt$FloatingLogoButton$2$1RememberedValue;
+            if (z3 || objRememberedValueFixFlb2 == Composer.Companion.getEmpty()) {
                 mainActivityKt$FloatingLogoButton$2$1RememberedValue = new MainActivityKt$FloatingLogoButton$2$1(i, mutableLongState, null);
                 composerStartRestartGroup.updateRememberedValue(mainActivityKt$FloatingLogoButton$2$1RememberedValue);
+            } else {
+                mainActivityKt$FloatingLogoButton$2$1RememberedValue = (MainActivityKt$FloatingLogoButton$2$1) objRememberedValueFixFlb2;
             }
             ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
             EffectsKt.LaunchedEffect(numValueOf, (Function2<? super CoroutineScope, ? super Continuation<? super Unit>, ? extends Object>) mainActivityKt$FloatingLogoButton$2$1RememberedValue, composerStartRestartGroup, (i4 >> 6) & 14);
@@ -3098,12 +3113,14 @@ public final class MainActivityKt {
                     Boolean boolValueOf = Boolean.valueOf(buttonSettings.getDoubleTapEnabled());
                     ComposerKt.sourceInformationMarkerStart(composer2, 460254287, "CC(remember):MainActivity.kt#9igjgp");
                     zChanged4 = composer2.changed(buttonSettings) | composer2.changed(function2) | composer2.changed(function0);
-                    mainActivityKt$FloatingLogoButton$3$4$1RememberedValue = (MainActivityKt$FloatingLogoButton$3$4$1) composer2.rememberedValue();
-                    if (!zChanged4 || mainActivityKt$FloatingLogoButton$3$4$1RememberedValue == Composer.Companion.getEmpty()) {
+                    // FIX: cast rememberedValue() sebelum cek Empty crash di komposisi pertama — ambil sebagai Object dulu.
+                    Object objRememberedValueFixFlb34a = composer2.rememberedValue();
+                    if (!zChanged4 || objRememberedValueFixFlb34a == Composer.Companion.getEmpty()) {
                         mutableLongState3 = mutableLongState2;
                         mainActivityKt$FloatingLogoButton$3$4$1RememberedValue = new MainActivityKt$FloatingLogoButton$3$4$1(buttonSettings, function2, mutableLongState, mutableLongState3, function0);
                         composer2.updateRememberedValue(mainActivityKt$FloatingLogoButton$3$4$1RememberedValue);
                     } else {
+                        mainActivityKt$FloatingLogoButton$3$4$1RememberedValue = (MainActivityKt$FloatingLogoButton$3$4$1) objRememberedValueFixFlb34a;
                         mutableLongState3 = mutableLongState2;
                     }
                     ComposerKt.sourceInformationMarkerEnd(composer2);
@@ -3294,7 +3311,8 @@ public final class MainActivityKt {
                 Boolean boolValueOf2 = Boolean.valueOf(buttonSettings.getDoubleTapEnabled());
                 ComposerKt.sourceInformationMarkerStart(composer2, 460254287, "CC(remember):MainActivity.kt#9igjgp");
                 zChanged4 = composer2.changed(buttonSettings) | composer2.changed(function2) | composer2.changed(function0);
-                mainActivityKt$FloatingLogoButton$3$4$1RememberedValue = (MainActivityKt$FloatingLogoButton$3$4$1) composer2.rememberedValue();
+                // FIX: cast rememberedValue() sebelum cek Empty crash di komposisi pertama — ambil sebagai Object dulu. Nilai slot tidak dipakai di sini (kedua cabang membuat baru), tapi pemanggilan ini wajib ada karena memakai slot composer.
+                Object objRememberedValueFixFlb34b = composer2.rememberedValue();
                 if (zChanged4) {
                     mutableLongState3 = mutableLongState2;
                     mainActivityKt$FloatingLogoButton$3$4$1RememberedValue = new MainActivityKt$FloatingLogoButton$3$4$1(buttonSettings, function2, mutableLongState, mutableLongState3, function0);
@@ -3544,7 +3562,8 @@ public final class MainActivityKt {
                 Boolean boolValueOf3 = Boolean.valueOf(buttonSettings.getDoubleTapEnabled());
                 ComposerKt.sourceInformationMarkerStart(composer2, 460254287, "CC(remember):MainActivity.kt#9igjgp");
                 zChanged4 = composer2.changed(buttonSettings) | composer2.changed(function2) | composer2.changed(function0);
-                mainActivityKt$FloatingLogoButton$3$4$1RememberedValue = (MainActivityKt$FloatingLogoButton$3$4$1) composer2.rememberedValue();
+                // FIX: cast rememberedValue() sebelum cek Empty crash di komposisi pertama — ambil sebagai Object dulu. Nilai slot tidak dipakai di sini (kedua cabang membuat baru), tapi pemanggilan ini wajib ada karena memakai slot composer.
+                Object objRememberedValueFixFlb34c = composer2.rememberedValue();
                 if (zChanged4) {
                     mutableLongState3 = mutableLongState2;
                     mainActivityKt$FloatingLogoButton$3$4$1RememberedValue = new MainActivityKt$FloatingLogoButton$3$4$1(buttonSettings, function2, mutableLongState, mutableLongState3, function0);
@@ -3758,7 +3777,8 @@ public final class MainActivityKt {
             Boolean boolValueOf4 = Boolean.valueOf(buttonSettings.getDoubleTapEnabled());
             ComposerKt.sourceInformationMarkerStart(composer2, 460254287, "CC(remember):MainActivity.kt#9igjgp");
             zChanged4 = composer2.changed(buttonSettings) | composer2.changed(function2) | composer2.changed(function0);
-            mainActivityKt$FloatingLogoButton$3$4$1RememberedValue = (MainActivityKt$FloatingLogoButton$3$4$1) composer2.rememberedValue();
+            // FIX: cast rememberedValue() sebelum cek Empty crash di komposisi pertama — ambil sebagai Object dulu. Nilai slot tidak dipakai di sini (kedua cabang membuat baru), tapi pemanggilan ini wajib ada karena memakai slot composer.
+            Object objRememberedValueFixFlb34d = composer2.rememberedValue();
             if (zChanged4) {
                 mutableLongState3 = mutableLongState2;
                 mainActivityKt$FloatingLogoButton$3$4$1RememberedValue = new MainActivityKt$FloatingLogoButton$3$4$1(buttonSettings, function2, mutableLongState, mutableLongState3, function0);
@@ -4179,10 +4199,14 @@ public final class MainActivityKt {
             ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
             Unit unit = Unit.INSTANCE;
             ComposerKt.sourceInformationMarkerStart(composerStartRestartGroup, -920818783, "CC(remember):MainActivity.kt#9igjgp");
-            MainActivityKt$ServiceDrawerContent$1$1 mainActivityKt$ServiceDrawerContent$1$1RememberedValue = (MainActivityKt$ServiceDrawerContent$1$1) composerStartRestartGroup.rememberedValue();
-            if (mainActivityKt$ServiceDrawerContent$1$1RememberedValue == Composer.Companion.getEmpty()) {
+            // FIX: cast rememberedValue() sebelum cek Empty crash di komposisi pertama — ambil sebagai Object dulu.
+            Object objRememberedValueFixDrawer1 = composerStartRestartGroup.rememberedValue();
+            MainActivityKt$ServiceDrawerContent$1$1 mainActivityKt$ServiceDrawerContent$1$1RememberedValue;
+            if (objRememberedValueFixDrawer1 == Composer.Companion.getEmpty()) {
                 mainActivityKt$ServiceDrawerContent$1$1RememberedValue = new MainActivityKt$ServiceDrawerContent$1$1(focusRequester2, null);
                 composerStartRestartGroup.updateRememberedValue(mainActivityKt$ServiceDrawerContent$1$1RememberedValue);
+            } else {
+                mainActivityKt$ServiceDrawerContent$1$1RememberedValue = (MainActivityKt$ServiceDrawerContent$1$1) objRememberedValueFixDrawer1;
             }
             ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
             EffectsKt.LaunchedEffect(unit, (Function2<? super CoroutineScope, ? super Continuation<? super Unit>, ? extends Object>) mainActivityKt$ServiceDrawerContent$1$1RememberedValue, composerStartRestartGroup, 6);
@@ -13122,10 +13146,14 @@ public final class MainActivityKt {
             Unit unit = Unit.INSTANCE;
             ComposerKt.sourceInformationMarkerStart(composerStartRestartGroup, 1167245870, "CC(remember):MainActivity.kt#9igjgp");
             boolean zChangedInstance = composerStartRestartGroup.changedInstance(context) | ((i2 & 14) == 4 || ((i2 & 8) != 0 && composerStartRestartGroup.changedInstance(webViewPoolManager)));
-            MainActivityKt$DiagnosticsScreen$1$1 mainActivityKt$DiagnosticsScreen$1$1RememberedValue = (MainActivityKt$DiagnosticsScreen$1$1) composerStartRestartGroup.rememberedValue();
-            if (zChangedInstance || mainActivityKt$DiagnosticsScreen$1$1RememberedValue == Composer.Companion.getEmpty()) {
+            // FIX: cast rememberedValue() sebelum cek Empty crash di komposisi pertama — ambil sebagai Object dulu.
+            Object objRememberedValueFixDiag1 = composerStartRestartGroup.rememberedValue();
+            MainActivityKt$DiagnosticsScreen$1$1 mainActivityKt$DiagnosticsScreen$1$1RememberedValue;
+            if (zChangedInstance || objRememberedValueFixDiag1 == Composer.Companion.getEmpty()) {
                 mainActivityKt$DiagnosticsScreen$1$1RememberedValue = new MainActivityKt$DiagnosticsScreen$1$1(context, webViewPoolManager, mutableState, null);
                 composerStartRestartGroup.updateRememberedValue(mainActivityKt$DiagnosticsScreen$1$1RememberedValue);
+            } else {
+                mainActivityKt$DiagnosticsScreen$1$1RememberedValue = (MainActivityKt$DiagnosticsScreen$1$1) objRememberedValueFixDiag1;
             }
             ComposerKt.sourceInformationMarkerEnd(composerStartRestartGroup);
             EffectsKt.LaunchedEffect(unit, (Function2<? super CoroutineScope, ? super Continuation<? super Unit>, ? extends Object>) mainActivityKt$DiagnosticsScreen$1$1RememberedValue, composerStartRestartGroup, 6);
