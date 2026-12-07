@@ -4,7 +4,7 @@
      gelap (windowLightStatusBar true) jadi tidak terbaca. Nama style sama
      supaya sistem otomatis memilih file ini saat mode gelap aktif. -->
 <resources>
-    <style name="Theme.SodiumKotlinSpike" parent="Theme.Material.NoActionBar">
+    <style name="Theme.SodiumKotlinSpike" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:statusBarColor">#ff121212</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
