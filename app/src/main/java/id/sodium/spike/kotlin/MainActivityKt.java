@@ -2564,7 +2564,7 @@ public final class MainActivityKt {
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventStart(-926952848, i, -1, "id.sodium.spike.kotlin.AboutDialog.<anonymous> (MainActivity.kt:1353)");
             }
-            ButtonKt.TextButton(function0, null, false, null, null, null, null, null, null, ComposableSingletons$MainActivityKt.INSTANCE.m7605getLambda$1162294803$app(), composer, 805306368, 510);
+            ButtonKt.TextButton(function0, SizeKt.height3ABfNKs(Modifier.Companion, Dp.constructorimpl(48.0f)), false, null, null, null, null, null, null, ComposableSingletons$MainActivityKt.INSTANCE.m7605getLambda$1162294803$app(), composer, 805306416, 508);
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventEnd();
             }
@@ -9960,7 +9960,7 @@ public final class MainActivityKt {
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventStart(304870214, i, -1, "id.sodium.spike.kotlin.EditServiceDialog.<anonymous>.<anonymous>.<anonymous>.<anonymous> (MainActivity.kt:3496)");
             }
-            ButtonKt.TextButton(function0, null, false, null, null, null, null, null, null, ComposableSingletons$MainActivityKt.INSTANCE.m7619getLambda$2086515735$app(), composer, 805306368, 510);
+            ButtonKt.TextButton(function0, SizeKt.height3ABfNKs(Modifier.Companion, Dp.constructorimpl(48.0f)), false, null, null, null, null, null, null, ComposableSingletons$MainActivityKt.INSTANCE.m7619getLambda$2086515735$app(), composer, 805306416, 508);
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventEnd();
             }
@@ -9999,12 +9999,12 @@ public final class MainActivityKt {
             if (!StringsKt.isBlank(EditServiceDialog$lambda$379(mutableState)) && !StringsKt.isBlank(EditServiceDialog$lambda$385(mutableState2)) && ServiceTemplates.INSTANCE.validateUrl(EditServiceDialog$lambda$385(mutableState2)) == null && !EditServiceDialog$lambda$415(mutableState11) && !EditServiceDialog$lambda$421(mutableState4)) {
                 z = true;
             }
-            ButtonKt.TextButton(function0, null, z, null, null, null, null, null, null, (Function3) ComposableLambdaKt.rememberComposableLambda(-1765224862, true, new Function3() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda124
+            ButtonKt.TextButton(function0, SizeKt.height3ABfNKs(Modifier.Companion, Dp.constructorimpl(48.0f)), z, null, null, null, null, null, null, (Function3) ComposableLambdaKt.rememberComposableLambda(-1765224862, true, new Function3() { // from class: id.sodium.spike.kotlin.MainActivityKt$$ExternalSyntheticLambda124
                 @Override // kotlin.jvm.functions.Function3
                 public final Object invoke(Object obj, Object obj2, Object obj3) {
                     return MainActivityKt.EditServiceDialog$lambda$429$lambda$428(mutableState4, (RowScope) obj, (Composer) obj2, ((Integer) obj3).intValue());
                 }
-            }, composer2, 54), composer2, 805306368, 506);
+            }, composer2, 54), composer2, 805306416, 504);
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventEnd();
             }
@@ -10052,7 +10052,7 @@ public final class MainActivityKt {
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventStart(-1830503171, i, -1, "id.sodium.spike.kotlin.EditServiceDialog.<anonymous> (MainActivity.kt:3584)");
             }
-            ButtonKt.TextButton(function0, null, false, null, null, null, null, null, null, ComposableSingletons$MainActivityKt.INSTANCE.getLambda$912301984$app(), composer, 805306368, 510);
+            ButtonKt.TextButton(function0, SizeKt.height3ABfNKs(Modifier.Companion, Dp.constructorimpl(48.0f)), false, null, null, null, null, null, null, ComposableSingletons$MainActivityKt.INSTANCE.getLambda$912301984$app(), composer, 805306416, 508);
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventEnd();
             }
@@ -10308,7 +10308,7 @@ public final class MainActivityKt {
                 composer.updateRememberedValue(objRememberedValue);
             }
             ComposerKt.sourceInformationMarkerEnd(composer);
-            ButtonKt.TextButton((Function0) objRememberedValue, null, false, null, null, null, null, null, null, ComposableSingletons$MainActivityKt.INSTANCE.m7632getLambda$998781075$app(), composer, 805306368, 510);
+            ButtonKt.TextButton((Function0) objRememberedValue, SizeKt.height3ABfNKs(Modifier.Companion, Dp.constructorimpl(48.0f)), false, null, null, null, null, null, null, ComposableSingletons$MainActivityKt.INSTANCE.m7632getLambda$998781075$app(), composer, 805306416, 508);
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventEnd();
             }
@@ -10329,7 +10329,7 @@ public final class MainActivityKt {
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventStart(-873625336, i, -1, "id.sodium.spike.kotlin.DeleteServiceDialog.<anonymous> (MainActivity.kt:3647)");
             }
-            ButtonKt.TextButton(function0, null, false, null, null, null, null, null, null, ComposableSingletons$MainActivityKt.INSTANCE.m7609getLambda$1428439381$app(), composer, 805306368, 510);
+            ButtonKt.TextButton(function0, SizeKt.height3ABfNKs(Modifier.Companion, Dp.constructorimpl(48.0f)), false, null, null, null, null, null, null, ComposableSingletons$MainActivityKt.INSTANCE.m7609getLambda$1428439381$app(), composer, 805306416, 508);
             if (ComposerKt.isTraceInProgress()) {
                 ComposerKt.traceEventEnd();
             }
