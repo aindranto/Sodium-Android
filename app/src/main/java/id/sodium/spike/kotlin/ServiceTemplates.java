@@ -7,6 +7,8 @@
 package id.sodium.spike.kotlin;
 
 import androidx.autofill.HintConstants;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -82,9 +84,52 @@ public final class ServiceTemplates {
         return str + "-" + i;
     }
 
+    // FIX R2: normalizeUrl case-insensitive + upgrade http ke https.
+    // Dulu: startsWith case-sensitive, "http://" dibiarkan apa adanya, dan
+    // "HTTP://example.com" menjadi "https://HTTP://example.com" yang rusak.
+    // Sekarang: satu skema http:// atau https:// (kapitalisasi apa pun) di-strip,
+    // lalu selalu dikembalikan "https://" + sisanya.
     public final String normalizeUrl(String raw) {
         Intrinsics.checkNotNullParameter(raw, "raw");
         String string = StringsKt.trim((CharSequence) raw).toString();
-        return (StringsKt.startsWith$default(string, "http://", false, 2, (Object) null) || StringsKt.startsWith$default(string, "https://", false, 2, (Object) null)) ? string : "https://" + string;
+        if (string.length() == 0) {
+            return "";
+        }
+        String lower = string.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("http://") || lower.startsWith("https://")) {
+            return "https://" + string.substring(string.indexOf("://") + 3);
+        }
+        return "https://" + string;
+    }
+
+    // FIX R2: validasi URL form tambah/edit (dipakai S12).
+    // Mengembalikan null bila valid, atau pesan error Bahasa Indonesia bila tidak.
+    public final String validateUrl(String raw) {
+        Intrinsics.checkNotNullParameter(raw, "raw");
+        String trimmed = StringsKt.trim((CharSequence) raw).toString();
+        if (trimmed.length() == 0) {
+            return "Alamat tidak boleh kosong";
+        }
+        if (trimmed.contains(" ")) {
+            return "Alamat tidak valid";
+        }
+        String normalized = normalizeUrl(trimmed);
+        String afterScheme = normalized.substring("https://".length());
+        if (afterScheme.length() == 0) {
+            return "Alamat tidak memiliki host yang valid";
+        }
+        if (afterScheme.contains("://")) {
+            return "Alamat tidak valid";
+        }
+        try {
+            URL url = new URL(normalized);
+            String host = url.getHost();
+            if (host == null || host.length() == 0) {
+                return "Alamat tidak memiliki host yang valid";
+            }
+            return null;
+        } catch (MalformedURLException e) {
+            return "Alamat tidak valid";
+        }
     }
 }
